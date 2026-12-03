@@ -1,0 +1,26 @@
+{
+ "rs_length_fixed": 48,
+ "message_bytes": 16,
+ "n_min": 48,
+ "n_max": 255,
+ "zero_threshold_bits": 32,
+ "min_entries_fixed": 12,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "table_I"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "sctc/config.py",
+    "sha256": "a8b340b422e0c18ef1724fa374bc341e68c93951f6c7ca5e6fe8cac9939214a7"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:35+00:00",
+  "osaudit": "0.7.0"
+ }
+}

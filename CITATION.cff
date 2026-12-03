@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper."
+title: "SCTC: Survival-Calibrated Track Coding for Repeatable Key Release from Fingerprint Minutiae"
+version: 1.0.0
+date-released: 2026-12-02
+license: Apache-2.0
+repository-code: "https://github.com/aryanbarapatre/sctc"
+authors:
+  - family-names: Barapatre
+    given-names: Aryan
+    affiliation: "Department of Artificial Intelligence and Data Science, Ajeenkya D Y Patil School of Engineering (affiliated with Savitribai Phule Pune University), Pune, India"
+keywords:
+  - fingerprint
+  - biometric template protection
+  - fuzzy commitment
+  - Reed-Solomon
+  - repeatability

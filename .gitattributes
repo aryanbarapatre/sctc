@@ -1,0 +1,2 @@
+# Store every file byte for byte: result bundles, manifests and osaudit provenance carry SHA-256 digests.
+* -text

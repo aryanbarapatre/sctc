@@ -1,0 +1,112 @@
+{
+ "editions": [
+  2000,
+  2002,
+  2004
+ ],
+ "databases": 12,
+ "fingers_per_database": 10,
+ "impressions": 8,
+ "images": 960,
+ "dpi": {
+  "FVC2000_DB1_B": 500.0,
+  "FVC2000_DB2_B": 500.0,
+  "FVC2000_DB3_B": 500.0,
+  "FVC2000_DB4_B": 500.0,
+  "FVC2002_DB1_B": 500.0,
+  "FVC2002_DB2_B": 569.0,
+  "FVC2002_DB3_B": 500.0,
+  "FVC2002_DB4_B": 500.0,
+  "FVC2004_DB1_B": 500.0,
+  "FVC2004_DB2_B": 500.0,
+  "FVC2004_DB3_B": 512.0,
+  "FVC2004_DB4_B": 500.0
+ },
+ "ghost_images": {
+  "finger": 110,
+  "impressions": [
+   1,
+   3
+  ]
+ },
+ "triplets": [
+  [
+   1,
+   2,
+   3
+  ],
+  [
+   4,
+   5,
+   6
+  ],
+  [
+   1,
+   4,
+   7
+  ],
+  [
+   2,
+   5,
+   8
+  ]
+ ],
+ "probes_per_finger": 5,
+ "genuine_per_database_triplet": 50,
+ "impostor_per_database_triplet": 450,
+ "genuine_per_edition": 800,
+ "impostor_per_edition": 7200,
+ "impostor_excluded": 90,
+ "impostor_total": 21510,
+ "calibration_models": 48,
+ "other_databases": 3,
+ "bootstrap_draws": 2000,
+ "seed": 20261118,
+ "dense_genuine_pairs": 280,
+ "dense_impostor_pairs": 2880,
+ "ece_bins": 8,
+ "rule_of_three": 3,
+ "operating_points_share": [
+  0.01,
+  0.001,
+  0.0001
+ ],
+ "confidence": 0.95,
+ "alpha": 0.05,
+ "margins": {
+  "H1_pp": 10,
+  "H2_pp": 10,
+  "H3_share": 0.001,
+  "H4_pp": 1.0
+ },
+ "safety": {
+  "S1_share": 0.02,
+  "S1_records": 9,
+  "records": 480
+ },
+ "design": {
+  "genuine_attempts": 400,
+  "descriptor_components": 80,
+  "persistence_block": 32,
+  "rch_components": 48
+ },
+ "evaluation_impostor_records_failed": 2,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "protocol"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/evaluation/summary.json",
+    "sha256": "2f572e4c3147b8fe439342cc26dc216a30afa84ea590c0421c6cf2b85272f4b3"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:34+00:00",
+  "osaudit": "0.7.0"
+ }
+}

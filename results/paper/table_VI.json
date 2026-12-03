@@ -1,0 +1,61 @@
+{
+ "benchmark": {
+  "name": "FV-STD-1.0",
+  "scanner": "optical",
+  "dpi": 500,
+  "genuine_attempts": 27720,
+  "impostor_attempts": 87990
+ },
+ "accuracy_share": {
+  "EER": 0.041589999999999995,
+  "EER_low": 0.041580000000000006,
+  "EER_high": 0.041589999999999995,
+  "FMR100": 0.05909,
+  "FMR1000": 0.07839,
+  "FMR10000": 0.09993,
+  "ZeroFMR": 0.10891,
+  "ZeroFNMR": 1.0
+ },
+ "failures_share": {
+  "REJ_ENROLL": 0,
+  "REJ_NGRA": 0,
+  "REJ_NIRA": 0
+ },
+ "time_ms": {
+  "average_enroll": 41,
+  "average_match": 80,
+  "average_match_genuine": 83,
+  "average_match_impostor": 79
+ },
+ "memory": {
+  "average_template_kb": 24.4,
+  "max_template_kb": 33.2,
+  "max_enroll_memory_mb": 3.1,
+  "max_match_memory_mb": 1.8
+ },
+ "limits": {
+  "enroll_seconds": 5,
+  "match_seconds": 3
+ },
+ "fnmr_growth_pp": 4.0840000000000005,
+ "fmr_ratio": 100,
+ "min_correspondences": 4,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "table_VI"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "data/fvc_ongoing/fv_std_1_0.json",
+    "sha256": "d48a9329d38de1facaed39a5b49a87f2e496dd15b992d61182ea023413624403"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:39+00:00",
+  "osaudit": "0.7.0"
+ }
+}

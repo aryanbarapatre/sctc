@@ -1,0 +1,22 @@
+{
+ "equations": 44,
+ "mapping": "Appendix D of the paper; see sctc/ for the functions",
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "table_VII"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "sctc/config.py",
+    "sha256": "a8b340b422e0c18ef1724fa374bc341e68c93951f6c7ca5e6fe8cac9939214a7"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:40+00:00",
+  "osaudit": "0.7.0"
+ }
+}

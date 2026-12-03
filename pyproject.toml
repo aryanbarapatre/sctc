@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sctc"
+version = "1.0.0"
+description = "SCTC: repeatable protected fingerprint key release from three enrollment impressions (research code)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Aryan Barapatre"}]
+requires-python = "==3.12.*"
+dependencies = ["numpy==2.3.5", "scipy==1.16.3", "Pillow==12.2.0",
+                "cryptography==49.0.0", "reedsolo==1.7.0"]
+
+[project.scripts]
+sctc-enroll-fvc = "sctc.cli:enroll_main"
+sctc-match-fvc = "sctc.cli:match_main"
+sctc-enroll = "sctc.cli:sctc_enroll_main"
+sctc-recover = "sctc.cli:sctc_recover_main"
+
+[tool.setuptools.packages.find]
+include = ["sctc*"]
+
+[tool.setuptools.package-data]
+sctc = ["assets/sctc_model.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

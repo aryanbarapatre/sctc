@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+# fingerprint images, minutiae, templates and third-party binaries are never committed
+*.tif
+*.bmp
+*.exe
+*.xyt
+*.min
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.pdf

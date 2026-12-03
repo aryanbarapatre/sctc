@@ -1,0 +1,882 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelsep=period}
+\captionsetup[figure]{name=Fig.}
+\renewcommand{\thetable}{\Roman{table}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+
+\title{\textbf{Survival-Calibrated Track Coding: Repeatable Key Release from Fingerprint Minutiae with a Ternary Release Calculus}}
+\author{Aryan Barapatre \\ \textit{ Dept. of AIDS, Ajeenkya D Y Patil School of Engineering,} \\ \textit{Affiliated with Savitribai Phule Pune University, Pune 411081, India.} \\ \textit{aryan18barapatre@gmail.com} \\ Code and data: \url{https://github.com/aryanbarapatre/sctc}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In fingerprint key-binding schemes, repeatability requires the recovery of an identical secret from noisy biometric impressions, and for minutia-based templates it is usually the binding code, not the matcher, that limits how often the legitimate user succeeds. Here repeatability refers to the generation of same secret key from a legitimate biometric impression every time. We present Survival-Calibrated Track Coding (SCTC), SCTC enrolls three impressions into a union reference of aligned minutia entries and binds a random 16-byte secret to keyed comparison bits of those entries through a Reed--Solomon code offset. Its coding layer follows from a ternary release calculus. Errors-and-erasures decodability of a shortened RS(\textit{n}, \textit{k}) code is equivalent to \textit{S} = (number of correct symbols \ensuremath{-} number of wrong symbols) \ensuremath{\geq} \textit{k}, so the code length drops out of the release condition. This yields a variable-length code with a fixed message length, an exact generating-function law for the release probability, a probe-side retention rule (keep a read symbol if and only if its predicted error is at most one half) and a survival-ordered allocation. We further define a rank-conditioned harmonic (RCH) neighbourhood descriptor, the exact expectation of a hard top-\textit{k} harmonic descriptor under a shared-anchor displacement law, evaluated by a conditional Poisson--binomial recursion. We also analyse why symbols read at matcher-selected correspondences agree for impostors far more often than chance. In a study on the twelve FVC2000--FVC2004 Set B databases with four enrollment splits and leave-one-database-out calibration, SCTC released the key in 83.8\% of genuine FVC2004 attempts. This is 21.9 percentage points more than the strongest conventional coded baseline (95\% bootstrap interval 17.4--26.3). Over all twelve databases it released the key in 83.1\% of genuine attempts, with no impostor release in 21,510 gated attempts. Its matcher reached a macro equal error rate of 6.37\%, against 7.80\% for NIST BOZORTH3 on the same images. On the official FVC-onGoing FV-STD-1.0 benchmark, run by its organizers on 27,720 genuine and 87,990 impostor comparisons of images we never had access to, the same matcher reached an equal error rate of 4.16\% with no enrollment or matching rejections. A stored-key design gated by the same matcher released the key 3.1--5.5 points more often, and with the gate bypassed the code layer alone released keys for 2.2\% of impostor attempts. We therefore treat the matcher gate as the security barrier and quantify the limits of the code layer explicitly.
+
+\end{abstract}
+
+\noindent \textbf{Index Terms}---Biometric template protection, fingerprint, fuzzy commitment, Reed--Solomon codes, errors-and-erasures decoding, probabilistic ranking, repeatability, impostor agreement.
+\section*{I. Introduction}
+\addcontentsline{toc}{section}{I. Introduction}
+A fingerprint matcher tolerates the differences between two impressions by thresholding a similarity score \cite{r1}. A biometric cryptosystem must instead reproduce an exact secret. Fuzzy commitment \cite{r2}, the fuzzy vault \cite{r3} and fuzzy extractors \cite{r4} therefore bind the secret to a discrete biometric representation through an error-correcting code. ISO/IEC 24745 \cite{r5} requires protected templates to be irreversible, unlinkable and renewable, and surveys of the field \cite{r6}, \cite{r7} identify a persistent gap between the security these constructions target and the accuracy they achieve. A protected template that seldom releases its key to its legitimate owner is unusable, whatever its security. This paper studies that \textit{repeatability} problem for minutia-based fingerprint templates, together with the impostor resistance that any repeatability gain must preserve.
+
+Three mechanisms limit repeatable key release from minutia-local representations.
+
+\begin{enumerate}
+\item \textbf{Support switching.} A local descriptor summarizes the neighbourhood of an anchor minutia, usually its \textit{k} nearest neighbours within a radius. Small displacements reorder neighbours at the boundary of that set, and the descriptor then changes discontinuously by a whole neighbour's contribution.
+\item \textbf{Correlated loss.} A local structure that is not re-observed in the probe erases every code symbol it carries. Erasures are therefore numerous and correlated, and a fixed-length code fails long before random symbol errors become the bottleneck.
+\item \textbf{Matching-induced agreement.} Probe symbols are read at correspondences that a matcher selected \textit{because} their descriptors resemble the enrolled ones. Impostor symbols therefore agree with enrolled symbols far more often than an independence model predicts, which weakens the code layer as a security barrier.
+\end{enumerate}
+We treat the three mechanisms in one mathematical framework and in one implemented system. The contributions are the following; each is stated as a candidate contribution together with its closest prior art in Section II.
+
+\begin{enumerate}
+\item \textbf{A ternary release calculus for coded fingerprint keys (Section V).} Unique errors-and-erasures decodability of a Reed--Solomon code is a threshold on a sum of ternary symbol outcomes (Lemma 1). From it we derive the exact release law under entry-correlated erasures (Theorem 2), the optimality of survival-ordered allocations (Proposition 4) and one marginal-value identity (Proposition 5) that yields the probe-side retention rule and, with it, a variable-length code of fixed message length. Removing the variable length costs 12.4 percentage points of genuine release, and removing retention and multi-attempt decoding costs 11.8 points.
+\item \textbf{SCTC (Sections IV and VII).} A three-impression union reference of multi-observation tracks and aligned single observations, an enrollment-only survival model, keyed centred comparison bits ranked by a counterfactual-view envelope, a survival-ordered RS(\textit{n}, 16) code with 48 \ensuremath{\leq} \textit{n} \ensuremath{\leq} 255, a calibrated byte-error model with generalized minimum distance (GMD) decoding, and a fixed-length sealed record whose public header carries no biometric-derived value. Every constant and every fitted quantity is specified.
+\item \textbf{The rank-conditioned harmonic (RCH) descriptor (Section IV).} RCH is the exact expectation of a hard top-\textit{k} harmonic neighbourhood descriptor under a finite displacement law in which all neighbours share the anchor displacement. A conditional Poisson--binomial recursion evaluates it exactly (Theorem 1), and each discontinuity caused by a rank event is at most 1/{}25 of the corresponding bound for the hard descriptor (Proposition 2). Its measured system-level effect is nil, and we report it as an analytical contribution.
+\item \textbf{Selection-induced agreement and the limits of the code layer (Sections VI and IX).} A distribution-free concomitant principle and ceiling (Theorems 3 and 4), a margin--agreement bound (Theorem 5) and a tilted Gaussian law (Theorem 6) explain why impostor symbols read at matcher-selected locations agree far above chance, and why the bits that are most stable for genuine users agree most often for impostors. On fingerprints the tilted law ranks bits correctly. The measured consequence is a collision floor: impostor symbol agreement at aligned locations stays near 0.2--0.3 under every reading rule we tested, so the code layer is not an independent barrier without the similarity gate.
+\item \textbf{A preregistered evaluation (Sections VIII and IX)} on twelve FVC Set B databases with four enrollment splits, leave-one-database-out calibration, a stored-key baseline, two conventional coded baselines, an attributed verification control and a reproducible analysis notebook. The verification route was also evaluated by the FVC-onGoing organizers on the FV-STD-1.0 benchmark.
+\end{enumerate}
+\textit{Scope of the claims.} We adopt and cite the following primitives: NIST MINDTCT minutiae \cite{r8}; local-frame harmonic channels \cite{r9}; probabilistic ranking by Poisson--binomial generating functions \cite{r10}, \cite{r11}; Reed--Solomon codes \cite{r12} with the code-offset construction \cite{r2}, \cite{r4} and GMD decoding \cite{r13}; reliable-component bit selection \cite{r14}; the Hungarian method \cite{r15}, \cite{r16}; and AES-GCM, HMAC and HKDF \cite{r17}, \cite{r18}, \cite{r19}. Our candidate contributions are the specific operators, the results stated below as lemmas, theorems and propositions, the system that combines them, and its preregistered evaluation. No claim of biometric entropy is made, and no security is claimed against a party that holds the application key.
+
+Section II reviews related work and Section III states the system and threat model. Sections IV--VII develop the descriptor and matcher, the release calculus, the agreement analysis and the enrollment and recovery procedures. Section VIII describes the preregistered protocol, Section IX reports the results, Section X discusses mechanisms and limitations and Section XI concludes. The appendices contain the proofs and a map from every equation to the function that implements it.
+
+\section*{II. Related Work}
+\addcontentsline{toc}{section}{II. Related Work}
+\subsection*{A. Biometric Cryptosystems}
+Fuzzy commitment \cite{r2} publishes the offset between a biometric string and a random codeword; recovery succeeds when a fresh string lies within the decoding radius. The fuzzy vault \cite{r3} hides a set-valued template among chaff points and recovers a secret polynomial. Its fingerprint realization with helper-data alignment \cite{r20} fixes the polynomial degree while the number of genuine points varies between templates. This fixed-message, variable-support operating mode is the closest precedent for our variable-length code offset. Hybrid schemes bind local minutia descriptors with fuzzy commitment and read the probe descriptors at aligned minutiae \cite{r21}, which is the setting of our agreement analysis. Fuzzy extractors \cite{r4} formalize the guarantees, Ignatenko and Willems \cite{r22} quantified the leakage of fuzzy commitment, and Kelkboom \textit{et al.} \cite{r23} showed that two commitments of one subject can be linked through their helper data.
+
+\subsection*{B. Codes, Reliability and Decoding}
+Hao, Anderson and Daugman \cite{r24} concatenated Hadamard and Reed--Solomon codes to correct background and burst errors of iris codes at a fixed code length, and Kanade \textit{et al.} \cite{r25} combined error-correcting codes with a revocable shuffling key. Tuyls \textit{et al.} \cite{r14} select reliable components before quantization, Chen \textit{et al.} \cite{r26} optimize a per-component bit allocation, and Kelkboom \textit{et al.} \cite{r27} showed that public allocation data can raise false acceptance. Analytic models of binary template protection predict error rates from per-bit error probabilities under Gaussian assumptions \cite{r28}. Bringer \textit{et al.} \cite{r29} analysed binary secure sketches and soft decoding close to the theoretical limits. Forney's GMD decoding \cite{r13} erases the least reliable symbols and retries, and the placement of its erasure thresholds has been optimized for transmission channels \cite{r30}. The condition 2\textit{e} + \textit{s} \ensuremath{\leq} \textit{n} \ensuremath{-} \textit{k} that underlies Lemma 1 is classical. What we add is its reformulation as a sum of ternary outcomes in which the code length does not appear, and the release law, retention rule and allocation that follow from it for fingerprint entries that survive or vanish together.
+
+\subsection*{C. Local Descriptors and Probabilistic Neighbourhoods}
+The Minutia Cylinder-Code \cite{r31} tolerates distortion with soft spatial contributions, and minutia-pair spectral representations \cite{r9} use Gaussian radial and angular harmonics. Both select the neighbourhood support with deterministic geometric rules. In uncertain databases, the rank distribution of an object is computed exactly with Poisson--binomial generating functions \cite{r10}, and uncertain queries correlate the distances of all objects \cite{r11}. Averaging a discontinuous function over random input perturbations is the idea of randomized smoothing \cite{r32}. RCH combines these elements: it is the exact expectation of a hard neighbourhood descriptor under a finite, shared-anchor displacement law, computed rather than sampled.
+
+\subsection*{D. Multi-Impression Enrollment}
+Template selection and update \cite{r33} and online template improvement \cite{r34} combine several impressions into a more representative reference. Our union reference is a protected-template counterpart: it keeps aligned single observations alongside multi-observation tracks and attaches an enrollment-only survival estimate to every entry.
+
+\subsection*{E. Selection-Induced Agreement, Unlinkability and Cancelable Transforms}
+Daugman \cite{r35} compared iris codes at several relative rotations and kept the best match. This skews the impostor Hamming-distance distribution below one half, and he derived the effect from extreme-value sampling. Our analysis in Section VI is a bit-level counterpart for comparison bits read at descriptor-selected correspondences; it rests on concomitants of order statistics \cite{r36} and on exponential tilting \cite{r37}. Unlinkability of protected templates is commonly evaluated with the framework of Gomez-Barrero \textit{et al.} \cite{r38}. Ranking-based cancelable hashing \cite{r39} and its cryptanalysis \cite{r40} address a different design point, in which the protected template is a transformed feature rather than a bound key.
+
+\section*{III. System and Threat Model}
+\addcontentsline{toc}{section}{III. System and Threat Model}
+\subsection*{A. Service and Adversaries}
+SCTC is a key-plus-biometric scheme. A trusted service holds an application key \textit{K}\textsubscript{app}. From three enrollment impressions it creates a sealed record that binds a fresh random secret, and later it attempts to release that secret from one probe impression. Every biometric-derived item of the record is encrypted with AES-256-GCM \cite{r17} under a key derived with HKDF \cite{r19}; the public header contains only identifiers, digests and random values and is authenticated as associated data (Section VII-F). We distinguish three adversaries.
+
+\begin{itemize}
+\item \textbf{A1 (record holder).} A1 holds records but not \textit{K}\textsubscript{app}, so it sees only public headers. These carry no biometric-derived value (safety gate S2 in Section VIII).
+\item \textbf{A2 (impostor).} A2 presents another finger to the service and must pass both the matcher gate and the code. As a diagnostic of the code layer, we also measure release with the gate bypassed (\textit{code-only} release).
+\item \textbf{A3 (key holder).} A3 holds \textit{K}\textsubscript{app}, can therefore decrypt the record and can recover the secret without the finger. We claim no protection against A3.
+\end{itemize}
+The FVC-onGoing verification route \cite{r41} (one image per template, one-to-one scores in [0, 1]) uses the same minutiae, descriptor and matcher on single-image templates and is reported separately. Fig. 1 shows the enrollment and recovery pipelines of the protected route.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.pdf}
+\caption{SCTC enrollment (three impressions) and recovery (one probe). The record is sealed with AES-256-GCM; recovery releases the key when the matcher gate passes and the release statistic \textit{S} reaches \textit{k} = 16 in some GMD attempt. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/architecture.pdf}.}
+\end{figure}
+\subsection*{B. Minutiae}
+Minutiae are extracted with NIST MINDTCT \cite{r8}, whose output gives the position, direction and quality of each minutia and labels ridge endings and bifurcations. The detections are ordered by decreasing quality and greedily de-duplicated: a minutia closer than 3 px (at 500 dpi) to an already accepted one is dropped. Minutiae with quality at least 0.2 on the [0, 1] scale are kept; if fewer than 12 qualify, the 12 best are kept instead, and at most 80 are kept in all. Coordinates are rescaled to 500 dpi using the edition-specific resolution of the database. Minutia \textit{i} has position \textbf{p}\ensuremath{{}_{i}} \ensuremath{\in} \ensuremath{\mathbb{R}}\ensuremath{{}^{2}}, direction \ensuremath{\theta}\ensuremath{{}_{i}} \ensuremath{\in} [0, 2\ensuremath{\pi}), quality \textit{q}\ensuremath{{}_{i}} \ensuremath{\in} [0, 1] and a type label (ending, bifurcation or unknown). An image with fewer than eight selected minutiae yields a \textit{ghost} template: enrollment from it fails, and every comparison involving it scores zero.
+
+\section*{IV. Descriptor and Matcher}
+\addcontentsline{toc}{section}{IV. Descriptor and Matcher}
+\subsection*{A. Local Frames and Displacement Law}
+For anchor \textit{i} and neighbour \textit{j}, the local coordinates are
+
+\begin{equation}
+\mathbf u_{ij}=R(-\theta_i)(\mathbf p_j-\mathbf p_i),\qquad \beta_{ij}=\operatorname{wrap}(\theta_j-\theta_i),
+\label{eq1}
+\end{equation}
+the standard anchor-local construction of minutia descriptors \cite{r31}, \cite{r9}. Positional uncertainty is modelled by a finite law in the anchor frame. Let \ensuremath{\mathcal{B}}\ensuremath{{}_{s}} = \{(0, 0), (\ensuremath{\pm}\textit{s}, 0), (0, \ensuremath{\pm}\textit{s})\} carry uniform weights. The anchor displacement \textit{A} and the neighbour displacements \textit{D}\ensuremath{{}_{j}} are independent draws from \ensuremath{\mathcal{B}}\ensuremath{{}_{s}}, and the displaced neighbour positions are
+
+\begin{equation}
+\mathbf Z_{ij}=\mathbf u_{ij}+D_j-A,\qquad \operatorname{Cov}(A)=\operatorname{Cov}(D_j)=\sigma^2 I_2,\qquad \sigma^2=\tfrac25 s^2 .
+\label{eq2}
+\end{equation}
+Each relative displacement \textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A} has covariance 2\ensuremath{\sigma}\ensuremath{{}^{2}}\textit{I}\ensuremath{{}_{2}}. Because \textit{A} is shared, two neighbours are also correlated, with Cov(\textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A}, \textit{D}\ensuremath{{}_{\ell}} \ensuremath{-} \textit{A}) = \ensuremath{\sigma}\ensuremath{{}^{2}}\textit{I}\ensuremath{{}_{2}}, which is the setting of uncertain queries \cite{r11}. SCTC uses \textit{s} = \ensuremath{\surd}10 px, that is \ensuremath{\sigma} = 2 px at 500 dpi; \textit{s} = 0 gives the hard descriptor used as an ablation. Orientations are not perturbed.
+
+\subsection*{B. Harmonic Channels and Hard Support}
+For radial centre \textit{c}, angular order \textit{m} and orientation order \textit{n}, the complex channel is
+
+\begin{equation}
+\phi_{cmn}(\mathbf z,\beta)=\exp\!\left[-\frac{(\lVert\mathbf z\rVert/R-c)^2}{2\varsigma^2}\right]\exp\!\left[\mathrm i\,(m\,\operatorname{atan2}(z_y,z_x)+n\beta)\right],
+\label{eq3}
+\end{equation}
+with \textit{R} = 80 px, \ensuremath{\varsigma} = 0.18, \textit{c} \ensuremath{\in} \{0.125, 0.375, 0.625, 0.875\}, \textit{m} \ensuremath{\in} \{0, 1, 2\} and \textit{n} \ensuremath{\in} \{0, 1\}. These 24 complex channels are adapted from the radial--angular minutia-pair representations of \cite{r9}. Let \textbf{x}\ensuremath{{}_{i}} = (\textbf{u}\ensuremath{{}_{i j}})\ensuremath{{}_{j}} denote the local configuration. The hard support indicator is
+
+\begin{equation}
+I_{ij}(\mathbf x_i)=\mathbf 1\!\left\{\lVert\mathbf u_{ij}\rVert\le R\right\}\cdot\mathbf 1\!\left\{\#\{\ell\ne i,j:(\lVert\mathbf u_{i\ell}\rVert,\ell)<_{\mathrm{lex}}(\lVert\mathbf u_{ij}\rVert,j)\}\le k-1\right\},
+\label{eq4}
+\end{equation}
+with \textit{k} = 12; the minutia index breaks distance ties. The hard descriptor is \textbf{M}\ensuremath{{}_{i}}\textsuperscript{hard}(\textbf{x}\ensuremath{{}_{i}}) = \ensuremath{\Sigma}\ensuremath{{}_{j}} \textit{w}\ensuremath{{}_{i j}} \textit{I}\ensuremath{{}_{i j}}(\textbf{x}\ensuremath{{}_{i}}) \ensuremath{\phi}(\textbf{u}\ensuremath{{}_{i j}}, \ensuremath{\beta}\ensuremath{{}_{i j}}), with weights \textit{w}\ensuremath{{}_{i j}} = (\textit{q}\ensuremath{{}_{i}}\textit{q}\ensuremath{{}_{j}})\textsuperscript{\ensuremath{\tfrac{1}{2}}}.
+
+\subsection*{C. Definition}
+\textbf{Definition 1 (RCH).} The rank-conditioned harmonic moment of anchor \textit{i} and its descriptor are
+
+\begin{equation}
+\begin{gathered}M_{icmn}=\sum_{j\neq i}w_{ij}\;\mathbb E\!\left[I_{ij}(\mathbf Z_i)\,\phi_{cmn}(\mathbf Z_{ij},\beta_{ij})\right],\\ \mathbf g_i=\mathcal N\!\left(\operatorname{ReIm}\,\mathbf M_i\right),\end{gathered}
+\label{eq5}
+\end{equation}
+where \textbf{Z}\ensuremath{{}_{i}} = (\textbf{Z}\ensuremath{{}_{i j}})\ensuremath{{}_{j}} and the expectation is over the law \eqref{eq2}. The real and imaginary parts of the 24 channels, taken in the order (\textit{c}, \textit{m}, \textit{n}), are interleaved, so \textbf{g}\ensuremath{{}_{i}} \ensuremath{\in} \ensuremath{\mathbb{R}}\ensuremath{{}^{4 8}}. The map \ensuremath{\mathcal{N}} divides by the Euclidean norm once, after the expectation, and returns zero when the norm is below 10\ensuremath{{}^{- 1 2}}. One displaced position decides both whether the neighbour is in the support and what it contributes, so the expectation couples selection and value.
+
+\subsection*{D. Exact Evaluation}
+Fix an anchor state \textit{a} \ensuremath{\in} \ensuremath{\mathcal{B}}\ensuremath{{}_{s}} and a state \textit{t} \ensuremath{\in} \ensuremath{\mathcal{B}}\ensuremath{{}_{s}} of the target neighbour \textit{j}, and write \textit{d}\textit{\textsuperscript{a}}\textsubscript{\ensuremath{\ell}}\textit{\textsubscript{t}}\textsubscript{\ensuremath{'}} = \ensuremath{\|}\textbf{u}\ensuremath{{}_{i \ell}} + \textit{t}\ensuremath{'} \ensuremath{-} \textit{a}\ensuremath{\|}. Another neighbour \ensuremath{\ell} precedes the target with probability
+
+\begin{equation}
+p_{\ell}(a,j,t)=\frac{1}{\lvert\mathcal B_s\rvert}\sum_{t'\in\mathcal B_s}\mathbf 1\!\left\{(d^{a}_{\ell t'},\ell)<_{\mathrm{lex}}(d^{a}_{jt},j)\right\}.
+\label{eq6}
+\end{equation}
+\textbf{Theorem 1 (exact evaluation).} Conditional on \textit{A} = \textit{a} and \textit{D}\ensuremath{{}_{j}} = \textit{t}, the number of predecessors of \textit{j} has the Poisson--binomial law with parameters \{\textit{p}\ensuremath{{}_{\ell}}(\textit{a}, \textit{j}, \textit{t})\}\ensuremath{{}_{\ell}}\ensuremath{\neq}\ensuremath{{}_{j}}. Consequently
+
+\begin{equation}
+\mathbb E\!\left[I_{ij}\phi_{cmn}\right]=\frac{1}{\lvert\mathcal B_s\rvert^{2}}\sum_{a,t\in\mathcal B_s}\mathbf 1\{d^{a}_{jt}\le R\}\left(\sum_{r=0}^{k-1}C^{(v)}_r\right)\phi_{cmn}(\mathbf u_{ij}+t-a,\beta_{ij}),
+\label{eq7}
+\end{equation}
+where \textit{C}\textsuperscript{(}\textit{\textsuperscript{v}}\textsuperscript{)} are the truncated coefficients of the probability generating function \ensuremath{\Pi}\ensuremath{{}_{\ell}}\ensuremath{\neq}\ensuremath{{}_{j}}(1 \ensuremath{-} \textit{p}\ensuremath{{}_{\ell}} + \textit{p}\ensuremath{{}_{\ell}}\textit{z}), obtained after all \textit{v} other neighbours by the recursion of \cite{r10}
+
+\begin{equation}
+C^{(\ell)}_r=(1-p_\ell)\,C^{(\ell-1)}_r+p_\ell\,C^{(\ell-1)}_{r-1},\qquad C^{(0)}=(1,0,\dots,0),\qquad C^{(\ell)}_{-1}\equiv0 .
+\label{eq8}
+\end{equation}
+For \textit{v} candidate neighbours, one anchor costs \textit{O}(|\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}|\ensuremath{{}^{2}}\textit{v}\ensuremath{{}^{2}}(|\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}| + \textit{k})) operations, whereas direct enumeration visits |\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}|\textit{\textsuperscript{v}}\textsuperscript{+1} joint states. Only neighbours within \textit{R} + 2\textit{s} of the anchor can enter the support or precede a supported target in any state, so only they are visited.
+
+\textit{Proof.} See Appendix A. The conditional independence of the predecessor indicators requires conditioning on the shared anchor state, as for uncertain queries \cite{r11}; the coefficient recursion is that of \cite{r10}. \ensuremath{\blacksquare}
+
+The implementation evaluates \eqref{eq6}--\eqref{eq8} for all anchor states, targets and target states at once. On random configurations it agrees with brute-force enumeration of all joint displacement states to within 1.2 \ensuremath{\times} 10\ensuremath{{}^{- 1 2}} (Section IX-A).
+
+\subsection*{E. Smoothing Identity and Jump Attenuation}
+\textbf{Proposition 1 (exact smoothing).} Let \ensuremath{\omega} = (\textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A})\ensuremath{{}_{j}}. Then \textbf{M}\ensuremath{{}_{i}} = E\textsubscript{\ensuremath{\omega}}[\textbf{M}\ensuremath{{}_{i}}\textsuperscript{hard}(\textbf{x}\ensuremath{{}_{i}} + \ensuremath{\omega})]: the RCH moment is the hard descriptor averaged exactly over the displacement law, a finite-support form of randomized smoothing \cite{r32}.
+
+\textit{Proof.} \textit{I}\ensuremath{{}_{i j}}(\textbf{Z}\ensuremath{{}_{i}}) and \ensuremath{\phi}(\textbf{Z}\ensuremath{{}_{i j}}, \ensuremath{\beta}\ensuremath{{}_{i j}}) are the hard support and the channel at the displaced configuration \textbf{x}\ensuremath{{}_{i}} + \ensuremath{\omega}; the claim follows from \eqref{eq5} by linearity of expectation. \ensuremath{\blacksquare}
+
+The hard descriptor is discontinuous on two kinds of event sets: \textit{radius events}, where a supported neighbour crosses \ensuremath{\|}\textbf{u}\ensuremath{{}_{i j}}\ensuremath{\|} = \textit{R}, and \textit{rank events}, where two neighbours swap order at the boundary of the top-\textit{k} set. Let \ensuremath{\Phi}(\ensuremath{\rho}) = \ensuremath{\|}\ensuremath{\phi}(\textbf{z}, \ensuremath{\beta})\ensuremath{\|} for \ensuremath{\|}\textbf{z}\ensuremath{\|} = \ensuremath{\rho}; the norm of the channel vector depends only on the radius. A hard radius event of neighbour \textit{j} changes \textbf{M}\ensuremath{{}_{i}}\textsuperscript{hard} by \textit{w}\ensuremath{{}_{i j}}\ensuremath{\Phi}(\textit{R}), and a hard rank event between \textit{j} and \ensuremath{\ell} changes it by at most (\textit{w}\ensuremath{{}_{i j}} + \textit{w}\ensuremath{{}_{i \ell}})\ensuremath{\Phi}(\ensuremath{\rho}), where \ensuremath{\rho} is the common distance at the swap.
+
+\textbf{Proposition 2 (jump attenuation).} Move one neighbour \textit{j} along a generic path while all other minutiae stay fixed. Every discontinuity of the RCH moment along the path corresponds to a single displacement difference \ensuremath{\delta} = \textit{t} \ensuremath{-} \textit{a} (radius event) or to a single pair (\ensuremath{\delta}\ensuremath{{}_{j}}, \ensuremath{\delta}\ensuremath{{}_{\ell}}) (rank event), and its magnitude satisfies
+
+\begin{equation}
+\begin{gathered}\lVert\Delta\mathbf M_i\rVert\le\kappa_{\mathrm{rad}}\,w_{ij}\Phi(R),\\ \lVert\Delta\mathbf M_i\rVert\le\kappa_{\mathrm{rank}}\,(w_{ij}+w_{i\ell})\Phi(\rho),\\ \kappa_{\mathrm{rad}}=\max_{\delta}\Pr[D_j-A=\delta],\\ \kappa_{\mathrm{rank}}=\max_{\delta_j,\delta_\ell}\Pr[D_j-A=\delta_j,\,D_\ell-A=\delta_\ell].\end{gathered}
+\label{eq9}
+\end{equation}
+For the five-atom law, \ensuremath{\kappa}\textsubscript{rad} = 1/{}5 and \ensuremath{\kappa}\textsubscript{rank} = 1/{}25, both attained at zero displacement differences; the hard descriptor has \ensuremath{\kappa} = 1. The magnitudes of the RCH jumps that replace one hard jump sum to at most that hard jump. For the normalized descriptor,
+
+\begin{equation}
+\lVert\mathcal N(\mathbf M)-\mathcal N(\mathbf M')\rVert\le\frac{2\,\lVert\mathbf M-\mathbf M'\rVert}{\lVert\mathbf M\rVert}.
+\label{eq10}
+\end{equation}
+\textit{Proof.} See Appendix A. \ensuremath{\blacksquare}
+
+RCH is therefore \textit{not} continuous. Each jump of the hard descriptor is replaced by up to 13 smaller jumps for a radius event, or up to 169 for a rank event, whose total magnitude is no larger. A single support event cannot flip a comparison bit whose margin exceeds the attenuated jump, although the same event may flip it under hard selection.
+
+\textbf{Proposition 3 (structure).} (i) \textbf{g}\ensuremath{{}_{i}} is invariant under a common rotation and translation of all minutiae, because \eqref{eq1} is invariant and the law \eqref{eq2} is defined in the anchor frame. (ii) For \textit{m} = \textit{n} = 0 the phase factor of \eqref{eq3} equals one, so Im \textit{M}\textit{\textsubscript{ic}}\textsubscript{00} \ensuremath{\equiv} 0; components 1, 13, 25 and 37 of \textbf{g}\ensuremath{{}_{i}} (zero-based, interleaved) vanish for every minutia. (iii) \textit{s} = 0 gives the normalized hard descriptor.
+
+\textit{Proof.} (i) For a rotation \textit{Q} by \ensuremath{\psi} and a translation \textbf{v}, \textit{R}(\ensuremath{-}\ensuremath{\theta}\ensuremath{{}_{i}} \ensuremath{-} \ensuremath{\psi})(*Q\textbf{*p}\ensuremath{{}_{j}} + \textbf{v} \ensuremath{-} *Q\textbf{*p}\ensuremath{{}_{i}} \ensuremath{-} \textbf{v}) = \textit{R}(\ensuremath{-}\ensuremath{\theta}\ensuremath{{}_{i}})(\textbf{p}\ensuremath{{}_{j}} \ensuremath{-} \textbf{p}\ensuremath{{}_{i}}), and \ensuremath{\beta} is a direction difference. (ii) and (iii) follow from \eqref{eq3}--\eqref{eq5}. \ensuremath{\blacksquare}
+
+The four structural zeros of Proposition 3(ii) are excluded from the comparison bits of Section VII-C.
+
+\subsection*{F. Matcher}
+The matcher compares a reference template with a probe template (primed quantities) and is used in three places: between enrollment impressions, between a sealed reference and a probe, and on the verification route. Its descriptor distance is the Euclidean distance of the unit-normalized RCH descriptors,
+
+\begin{equation}
+d_{ij}=\lVert\mathbf g_i-\mathbf g'_j\rVert .
+\label{eq11}
+\end{equation}
+\textit{Pose hypotheses.} Candidate pairs are mutual five-nearest neighbours in \textit{d}; when there are fewer than 16, the nearest pairs among the 12 best-quality minutiae of each side are added until 16 exist. A candidate pair (\textit{i}, \textit{j}) proposes the rotation \ensuremath{\psi} = \ensuremath{\theta}\ensuremath{{}_{i}} \ensuremath{-} \ensuremath{\theta}\ensuremath{'}\ensuremath{{}_{j}} and the translation \textbf{t} = \textbf{p}\ensuremath{{}_{i}} \ensuremath{-} \textit{R}(\ensuremath{\psi})\textbf{p}\ensuremath{'}\ensuremath{{}_{j}}. In addition, each minutia emits directed edges to its eight nearest neighbours at distances between 12 and 120 px, described by their length, their angle relative to the source direction and the relative direction of the two minutiae. A reference edge and a probe edge are compatible when these three attributes differ by at most 10 px, 25\ensuremath{^{\circ}} and 25\ensuremath{^{\circ}}; the 192 heaviest compatible edge pairs propose the rotation between the edge directions and the translation that aligns the edge midpoints, as in pair-based alignment \cite{r1}. The proposal weights are
+
+\begin{equation}
+\begin{gathered}\omega_h=\sqrt{q_iq'_j}\,e^{-d_{ij}^2/(2\cdot1.35^2)},\\ \omega_h=\sqrt{q_iq_{i_2}q'_jq'_{j_2}}\exp\!\left[-\tfrac12\left(\tfrac{\Delta\ell}{10}\right)^2-\tfrac12\left(\tfrac{\Delta\alpha}{25^\circ}\right)^2-\tfrac12\left(\tfrac{\Delta\beta}{25^\circ}\right)^2\right],\end{gathered}
+\label{eq12}
+\end{equation}
+for a candidate pair and an edge pair respectively. Each proposal \textit{h} receives the kernel support \ensuremath{\Sigma}\textit{\textsubscript{h}}\textsubscript{\ensuremath{'}} \ensuremath{\omega}\textit{\textsubscript{h}}\textsubscript{\ensuremath{'}} exp[\ensuremath{-}\ensuremath{\tfrac{1}{2}}(\ensuremath{\Delta}\ensuremath{\psi}/15\ensuremath{^{\circ}})\ensuremath{{}^{2}} \ensuremath{-} \ensuremath{\tfrac{1}{2}}(\ensuremath{\|}\ensuremath{\Delta}\textbf{t}\ensuremath{\|}/18)\ensuremath{{}^{2}}] over all proposals \textit{h}\ensuremath{'}. Proposals are visited in decreasing support, a proposal within 10\ensuremath{^{\circ}} and 10 px of an already selected one is suppressed, and at most eight hypotheses are kept.
+
+\textit{Assignment and refinement.} Under a hypothesis with rotation \ensuremath{\psi} and translation \textbf{t}, let \textit{r}\ensuremath{{}_{i j}} be the residual distance between \textbf{p}\ensuremath{{}_{i}} and the transformed \textbf{p}\ensuremath{'}\ensuremath{{}_{j}} and \textit{a}\ensuremath{{}_{i j}} the residual direction difference. A pair is feasible if \textit{r}\ensuremath{{}_{i j}} \ensuremath{\leq} 20 px, \textit{a}\ensuremath{{}_{i j}} \ensuremath{\leq} 30\ensuremath{^{\circ}} and \textit{d}\ensuremath{{}_{i j}} \ensuremath{\leq} 1.35, and its cost is
+
+\begin{equation}
+c_{ij}=0.45\cdot\tfrac12\left(\tfrac{r_{ij}}{20}\right)^2+0.25\cdot\tfrac12\left(\tfrac{a_{ij}}{\pi/6}\right)^2+0.30\cdot\tfrac12\left(\tfrac{d_{ij}}{1.35}\right)^2+0.10\left(1-\sqrt{q_iq'_j}\right)+0.12\,\mathbf 1\{\text{type mismatch}\}.
+\label{eq13}
+\end{equation}
+A type mismatch requires both types to be known and different. A minimum-cost partial assignment, in which every row and column may remain unmatched at cost 0.92, is solved with the Hungarian method \cite{r15}, \cite{r16} on the augmented square cost matrix, and pairs with cost of at least 0.92 are dropped. The paired minutiae then re-estimate the transform. With weights \ensuremath{\omega}\ensuremath{{}_{i j}} \ensuremath{\propto} max((\textit{q}\ensuremath{{}_{i}}\textit{q}\ensuremath{'}\ensuremath{{}_{j}})\textsuperscript{\ensuremath{\tfrac{1}{2}}} min(1, 20/\textit{r}\ensuremath{{}_{i j}}), 10\ensuremath{{}^{- 6}}), normalized to sum to one, the rotation and translation are
+
+\begin{equation}
+\begin{gathered}\psi=\operatorname{atan2}\big(0.7\sin\psi_{\mathrm p}+0.3\sin\psi_{\mathrm d},\ 0.7\cos\psi_{\mathrm p}+0.3\cos\psi_{\mathrm d}\big),\\ \mathbf t=\operatorname{wmedian}_{\omega}\big(\mathbf p_i-R(\psi)\,\mathbf p'_j\big),\end{gathered}
+\label{eq14}
+\end{equation}
+where \ensuremath{\psi}\textsubscript{p} is the weighted least-squares rotation of the paired positions obtained by singular value decomposition \cite{r42}, \ensuremath{\psi}\textsubscript{d} = atan2(\ensuremath{\Sigma} \ensuremath{\omega}\ensuremath{{}_{i j}} sin \ensuremath{\Delta}\ensuremath{\theta}\ensuremath{{}_{i j}}, \ensuremath{\Sigma} \ensuremath{\omega}\ensuremath{{}_{i j}} cos \ensuremath{\Delta}\ensuremath{\theta}\ensuremath{{}_{i j}}) is the weighted circular mean of the direction differences \cite{r43}, and the weighted median is taken per coordinate. Assignment and refinement alternate three times from each hypothesis.
+
+\textit{Score.} For a correspondence (\textit{i}, \textit{j}) the local affinity is
+
+\begin{equation}
+\ell_{ij}=\chi_{ij}\exp\!\left[-\tfrac12\left\{\left(\frac{r_{ij}}{20}\right)^2+\left(\frac{a_{ij}}{\pi/6}\right)^2+\left(\frac{d_{ij}}{1.35}\right)^2\right\}\right],
+\label{eq15}
+\end{equation}
+where \ensuremath{\chi}\ensuremath{{}_{i j}} = 0.7 for a type mismatch and 1 otherwise. For a hypothesis \textit{H} with correspondence set \ensuremath{\mathcal{C}}\textit{\textsubscript{H}}, the node and edge terms and the score are
+
+\begin{equation}
+\begin{gathered}n_H=\frac{\sum_{(i,j)\in\mathcal C_H}\sqrt{q_iq'_j}\,\ell_{ij}}{\sqrt{\sum_i q_i\,\sum_j q'_j}},\\ e_H=\frac{\sum_{u<v}\sqrt{q_{i_u}q_{i_v}q'_{j_u}q'_{j_v}}\,\exp\!\left[-\tfrac12\left(\tfrac{\Delta\ell_{uv}}{12}\right)^2-\tfrac12\left(\tfrac{\Delta\alpha_{uv}}{20^\circ}\right)^2\right]}{\sum_{u<v}\sqrt{q_{i_u}q_{i_v}q'_{j_u}q'_{j_v}}},\\ s_H=\operatorname{clip}_{[0,1]}\big(0.65\,n_H+0.35\,e_H\big),\end{gathered}
+\label{eq16}
+\end{equation}
+where the edge term runs over pairs of correspondences (\textit{i}\textit{\textsubscript{u}}, \textit{j}\textit{\textsubscript{u}}), (\textit{i}\textit{\textsubscript{v}}, \textit{j}\textit{\textsubscript{v}}), and \ensuremath{\Delta}\ensuremath{\ell}\textit{\textsubscript{uv}} and \ensuremath{\Delta}\ensuremath{\alpha}\textit{\textsubscript{uv}} are the differences in length and in source-relative angle between the edge \textit{i}\textit{\textsubscript{u}}\textit{i}\textit{\textsubscript{v}} and the edge \textit{j}\textit{\textsubscript{u}}\textit{j}\textit{\textsubscript{v}}. A hypothesis with fewer than four correspondences scores zero. The matcher returns the hypothesis that maximizes (\textit{s}\textit{\textsubscript{H}}, |\ensuremath{\mathcal{C}}\textit{\textsubscript{H}}|, \textit{n}\textit{\textsubscript{H}}, \textit{e}\textit{\textsubscript{H}}) lexicographically, with score \textit{s} and correspondence set \ensuremath{\mathcal{C}}. Key recovery is attempted only if
+
+\begin{equation}
+s\ge 0.47\quad\text{and}\quad\lvert\mathcal C\rvert\ge 6 ;
+\label{eq17}
+\end{equation}
+we call \eqref{eq17} the \textit{gate}. All matcher constants are fixed a priori; none is fitted to data.
+
+\section*{V. Ternary Release Calculus}
+\addcontentsline{toc}{section}{V. Ternary Release Calculus}
+\subsection*{A. Code Offset and Release Statistic}
+A secret \textit{m} of \textit{k} bytes is encoded with a shortened RS(\textit{n}, \textit{k}) code over GF(2\ensuremath{{}^{8}}) \cite{r12}, \cite{r44}. The code offset \cite{r2}, \cite{r4} binds the \textit{n} enrolled symbols \textbf{z} to the codeword:
+
+\begin{equation}
+\mathbf c=\mathrm{RS}_{n,k}(m),\qquad \mathbf h=\mathbf z\oplus\mathbf c,\qquad 2e+s\le n-k .
+\label{eq18}
+\end{equation}
+At recovery the decoder receives \textbf{z}\ensuremath{'} \ensuremath{\oplus} \textbf{h} together with a set of erased positions; \textit{e} and \textit{s} count the symbol errors and erasures, and the inequality is the unique-decoding condition of an errors-and-erasures decoder for a maximum-distance-separable code. A decoded candidate is accepted only if it matches a keyed verifier \cite{r18}.
+
+\textbf{Lemma 1 (release statistic).} Let \textit{Y}\ensuremath{{}_{p}} = +1 if symbol \textit{p} is present and correct, 0 if it is erased and \ensuremath{-}1 if it is present and wrong. Then
+
+\begin{equation}
+2e+s\le n-k\iff S:=\sum_{p=1}^{n}Y_p\ge k .
+\label{eq19}
+\end{equation}
+\textit{Proof.} With \textit{c} correct symbols, \textit{c} + \textit{e} + \textit{s} = \textit{n}. Hence 2\textit{e} + \textit{s} \ensuremath{\leq} \textit{n} \ensuremath{-} \textit{k} \ensuremath{\Longleftrightarrow} \textit{c} \ensuremath{-} \textit{e} \ensuremath{\geq} \textit{k}. \ensuremath{\blacksquare}
+
+The code length \textit{n} does not appear on the right-hand side of \eqref{eq19}. Adding a symbol therefore changes the release event only through that symbol's own outcome, which is the property that variable-length coding exploits.
+
+\subsection*{B. Entry-Correlated Release Probability}
+Symbols are carried by the \textit{entries} of the reference (Section VII-A). Entry \textit{e} carries \textit{b}\ensuremath{{}_{e}} symbols and survives in the probe with probability \ensuremath{\pi}\ensuremath{{}_{e}}. Given survival, symbol \textit{p} is erased with probability \textit{a}\ensuremath{{}_{p}} and wrong with probability \ensuremath{\varepsilon}\ensuremath{{}_{p}}.
+
+\textbf{Theorem 2 (release law).} Assume that entries survive independently and that symbol outcomes are conditionally independent given survival. Then the Laurent generating function of \textit{S} and the single-attempt release probability are
+
+\begin{equation}
+\begin{gathered}G(z)=\prod_{e}\Big[(1-\pi_e)+\pi_e\prod_{p\in e}\beta_p(z)\Big],\\ \beta_p(z)=a_p+(1-a_p)\big((1-\varepsilon_p)z+\varepsilon_p z^{-1}\big),\\ P_{\mathrm{rel}}=\sum_{j\ge k}[z^j]\,G(z).\end{gathered}
+\label{eq20}
+\end{equation}
+\textit{Proof.} The generating function of a sum of independent variables is the product of their generating functions. Within an entry, survival multiplies the conditionally independent symbol factors. Lemma 1 turns the release event into \textit{S} \ensuremath{\geq} \textit{k}. \ensuremath{\blacksquare}
+
+Polynomial convolution evaluates \eqref{eq20} exactly in \textit{O}(\textit{Tn}\ensuremath{{}^{2}}) operations for \textit{T} entries; it extends the Poisson--binomial recursion \eqref{eq8} from binary to weighted ternary outcomes. SCTC uses one homogeneous symbol law (\textit{a}, \ensuremath{\varepsilon}) per calibration fold (Section VII-E). The implementation agrees with exhaustive enumeration to within 7.5 \ensuremath{\times} 10\ensuremath{{}^{- 1 5}} (Section IX-A).
+
+\subsection*{C. Allocation}
+\textbf{Proposition 4 (monotone allocation).} Let \ensuremath{\varepsilon}\ensuremath{{}_{p}} = 0 and \textit{a}\ensuremath{{}_{p}} = \textit{a} for every \textit{p}. Then each additional symbol weakly increases \textit{P}\textsubscript{rel}. Moreover, if \ensuremath{\pi}\ensuremath{{}_{s}} \textgreater{} \ensuremath{\pi}\ensuremath{{}_{t}} and \textit{b}\ensuremath{{}_{s}} \textless{} \textit{b}\ensuremath{{}_{t}}, exchanging \textit{b}\ensuremath{{}_{s}} and \textit{b}\ensuremath{{}_{t}} does not decrease \textit{P}\textsubscript{rel}. Hence some optimal allocation under a total symbol budget is non-increasing in \ensuremath{\pi}.
+
+\textit{Proof.} See Appendix B. \ensuremath{\blacksquare}
+
+\subsection*{D. Marginal Value of a Symbol: Retention and Inclusion}
+\textbf{Proposition 5 (marginal value).} Let \textit{S} be the statistic of the other symbols, and let \textit{Y}\ensuremath{{}_{p}} be independent of \textit{S} with Pr[\textit{Y}\ensuremath{{}_{p}} = +1] = \ensuremath{\rho}\ensuremath{{}_{p}} and Pr[\textit{Y}\ensuremath{{}_{p}} = \ensuremath{-}1] = \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}}. Then
+
+\begin{equation}
+\Pr[S+Y_p\ge k]-\Pr[S\ge k]=\rho_p\Pr[S=k-1]-\bar\varepsilon_p\Pr[S=k],\qquad \mathbb E[Y_p]=\rho_p-\bar\varepsilon_p .
+\label{eq21}
+\end{equation}
+The expectation identity holds without the independence assumption, by linearity.
+
+\textit{Proof.} See Appendix B. \ensuremath{\blacksquare}
+
+For a symbol that has been read at the probe with error probability \ensuremath{\varepsilon}\ensuremath{{}_{p}}, reporting it gives \ensuremath{\rho}\ensuremath{{}_{p}} = 1 \ensuremath{-} \ensuremath{\varepsilon}\ensuremath{{}_{p}} and \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} = \ensuremath{\varepsilon}\ensuremath{{}_{p}}, whereas erasing it gives \textit{Y}\ensuremath{{}_{p}} = 0. Reporting therefore increases E[\textit{S}] if and only if \ensuremath{\varepsilon}\ensuremath{{}_{p}} \textless{} \ensuremath{\tfrac{1}{2}}, and, under independence, it increases \textit{P}\textsubscript{rel} if and only if \ensuremath{\varepsilon}\ensuremath{{}_{p}} \textless{} Pr[\textit{S} = \textit{k} \ensuremath{-} 1]/(Pr[\textit{S} = \textit{k} \ensuremath{-} 1] + Pr[\textit{S} = \textit{k}]). The second threshold depends on the unknown law of the other symbols. SCTC implements the first, threshold-free rule with the calibrated prediction \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}} of Section VII-E:
+
+\begin{equation}
+\text{retain read symbol }p\iff\hat\varepsilon_p\le\tfrac12 .
+\label{eq22}
+\end{equation}
+\textbf{Corollary 1 (inclusion under retention).} Suppose the byte-error model is calibrated, that is, Pr[symbol \textit{p} wrong | regressors] = \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}}. Under rule \eqref{eq22}, every enrolled symbol has E[\textit{Y}\ensuremath{{}_{p}} | regressors] = (1 \ensuremath{-} 2\ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}})\ensuremath{\cdot}\textbf{1}\{\ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}} \ensuremath{\leq} \ensuremath{\tfrac{1}{2}}\} \ensuremath{\geq} 0 when read and \textit{Y}\ensuremath{{}_{p}} = 0 when erased. Including an additional symbol in the code therefore never decreases E[\textit{S}], whatever the survival probability of its entry.
+
+\textit{Proof.} Apply the expectation identity of \eqref{eq21} conditionally on the regressors, with \ensuremath{\rho}\ensuremath{{}_{p}} = 1 \ensuremath{-} \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}} and \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} = \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}} for a retained symbol and \ensuremath{\rho}\ensuremath{{}_{p}} = \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} = 0 otherwise. \ensuremath{\blacksquare}
+
+With \textit{k} fixed by the key length, Lemma 1 and Corollary 1 prescribe a \textit{variable-length} code that includes every addressable symbol up to the field limit \textit{n} \ensuremath{\leq} 255, ordered by survival when that limit binds (Proposition 4). A fixed code length discards symbols whose expected contribution to \textit{S} is non-negative. Corollary 1 is an expectation statement; its premise of calibration is tested in Section IX-F.
+
+\subsection*{E. Multi-Attempt Decoding}
+A GMD schedule \ensuremath{\mathcal{J}} \cite{r13} erases, at attempt \textit{t} \ensuremath{\in} \ensuremath{\mathcal{J}}, the \textit{t} retained symbols with the largest \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}} in addition to the erasures of rule \eqref{eq22}. Erasing a wrong symbol raises \textit{S} by one and erasing a correct symbol lowers it by one. Let \textit{S}\textit{\textsubscript{t}} be the statistic of attempt \textit{t} and \textit{s}\textit{\textsubscript{t}} its erasure count. An attempt is made only while \textit{s}\textit{\textsubscript{t}} \ensuremath{\leq} \textit{n} \ensuremath{-} \textit{k}, and the key is released if
+
+\begin{equation}
+\exists\,t\in\mathcal J:\ s_t\le n-k\ \text{ and }\ S_t\ge k ,
+\label{eq23}
+\end{equation}
+provided the decoder corrects every pattern within the bound and the verifier rejects every miscorrection. SCTC uses \ensuremath{\mathcal{J}} = (0, 4, 8, 16, 32). On every evaluated attempt, criterion \eqref{eq23} and real Reed--Solomon decoding with the keyed verifier gave the same decision (Section IX-A).
+
+\section*{VI. Selection-Induced Agreement}
+\addcontentsline{toc}{section}{VI. Selection-Induced Agreement}
+\subsection*{A. Model}
+A comparison bit contrasts two descriptor components through a public threshold. With \textbf{w} = \textbf{e}\textit{\textsubscript{a}} \ensuremath{-} \textbf{e}\textit{\textsubscript{b}}, the bit and its enrolled margin in the geometry of the matcher distance \eqref{eq11} are
+
+\begin{equation}
+\begin{gathered}B(\mathbf x)=\mathbf 1\{\langle\mathbf w,\mathbf x\rangle>\tau\},\\ m(\mathbf f)=\frac{\lvert\langle\mathbf w,\mathbf f\rangle-\tau\rvert}{\lVert\mathbf w\rVert}=\frac{\lvert f_a-f_b-\tau\rvert}{\sqrt2},\end{gathered}
+\label{eq24}
+\end{equation}
+where \textbf{f} is the enrolled descriptor. By the Cauchy--Schwarz inequality, \ensuremath{\|}\textbf{g} \ensuremath{-} \textbf{f}\ensuremath{\|} \textless{} \textit{m}(\textbf{f}) implies \textit{B}(\textbf{g}) = \textit{B}(\textbf{f}). The bit is \textit{centred} if Pr[\ensuremath{\langle}\textbf{w}, \textbf{G}\ensuremath{\rangle} \textgreater{} \ensuremath{\tau}] = \ensuremath{\tfrac{1}{2}} for a population descriptor \textbf{G} with a continuous law; the population-median thresholds of Section VII-C centre every bit on the calibration population by construction.
+
+An impostor probe offers \textit{M} candidate descriptors \textbf{G}\ensuremath{{}_{1}}, \ldots{}, \textbf{G}\textit{\textsubscript{M}}, drawn independently from the population law. A \textit{selection rule} chooses one index \textit{L}, and the bit is read at \textbf{G}\textit{\textsubscript{L}}. With \textit{D}\ensuremath{{}_{\ell}} = \textit{D}\textbf{\textsubscript{f}}(\textbf{G}\ensuremath{{}_{\ell}}) = (\textbf{G}\ensuremath{{}_{\ell}} \ensuremath{-} \textbf{f})\ensuremath{{}^{\top}}\textit{Q}(\textbf{G}\ensuremath{{}_{\ell}} \ensuremath{-} \textbf{f}) for a positive semidefinite \textit{Q}, we call a rule \textit{D-measurable} if \textit{L}, and any decision to discard the selection, depends on the candidates only through \textit{D}\ensuremath{{}_{1}}, \ldots{}, \textit{D}\textit{\textsubscript{M}} and independent randomness. For the matcher distance \eqref{eq11}, \textit{Q} = \textit{I}\ensuremath{{}_{4 8}} and \textit{D} = \textit{d}\ensuremath{{}^{2}}.
+
+\subsection*{B. Distribution-Free Results}
+\textbf{Theorem 3 (concomitant principle).} For a \textit{D}-measurable rule and any event \textit{E},
+
+\begin{equation}
+\Pr[\mathbf G_L\in E\mid D_L=t]=\Pr[\mathbf G\in E\mid D_{\mathbf f}(\mathbf G)=t]=:g_E(t),\qquad \Pr[\mathbf G_L\in E]=\mathbb E\,[g_E(D_L)] .
+\label{eq25}
+\end{equation}
+The selected candidate is an ordinary candidate whose distance was chosen; everything about selection is contained in the law of \textit{D}\textit{\textsubscript{L}}. This is the conditional structure of concomitants of order statistics \cite{r36}, extended from the nearest candidate to every rule built on the distances.
+
+\textbf{Theorem 4 (universal ceiling).} Let \textit{p} = Pr[\textbf{G} \ensuremath{\in} \textit{E}]. For \textit{any} selection rule among \textit{M} independent candidates, \textit{D}-measurable or not,
+
+\begin{equation}
+\Pr[\mathbf G_L\in E]\ \le\ 1-(1-p)^{M}\ \le\ Mp .
+\label{eq26}
+\end{equation}
+\textit{Proofs.} See Appendix C. \ensuremath{\blacksquare}
+
+For a symbol whose unselected collision probability is \ensuremath{\alpha}\ensuremath{{}_{0}}, selection can therefore raise impostor symbol agreement at most to 1 \ensuremath{-} (1 \ensuremath{-} \ensuremath{\alpha}\ensuremath{{}_{0}})\textit{\textsuperscript{M}}.
+
+\subsection*{C. Margin--Agreement Bound}
+Consider the nearest-candidate rule \textbf{G}\textsuperscript{\ensuremath{\ast}} = argmin\ensuremath{{}_{\ell}} \ensuremath{\|}\textbf{G}\ensuremath{{}_{\ell}} \ensuremath{-} \textbf{f}\ensuremath{\|}. Define the conditional agreement on spheres around \textbf{f} and the probability of falling outside the margin:
+
+\begin{equation}
+\begin{gathered}h_{\mathbf f}(r)=\Pr\!\left[B(\mathbf G)=B(\mathbf f)\,\middle|\,\lVert\mathbf G-\mathbf f\rVert=r\right],\\ u_{\mathbf f}=\Pr\!\left[\lVert\mathbf G-\mathbf f\rVert\ge m(\mathbf f)\right].\end{gathered}
+\label{eq27}
+\end{equation}
+\textbf{Assumption A (radial monotonicity).} \textit{h}\textbf{\textsubscript{f}}(\textit{r}) is non-increasing in \textit{r}.
+
+Every sphere of radius \textit{r} \textless{} \textit{m}(\textbf{f}) lies on the side of \textbf{f}, so \textit{h}\textbf{\textsubscript{f}}(\textit{r}) = 1 there. Assumption A holds, for example, when the population law is rotationally symmetric about \textbf{f} at each radius, because the cap on the far side of the bit hyperplane then grows with \textit{r}.
+
+\textbf{Theorem 5 (margin--agreement bound).} For a centred bit, \textit{u}\textbf{\textsubscript{f}} \ensuremath{\geq} \ensuremath{\tfrac{1}{2}}. Under Assumption A, the impostor agreement of the bit read at the nearest of \textit{M} \ensuremath{\geq} 1 candidates satisfies
+
+\begin{equation}
+\Pr\!\left[B(\mathbf G^\ast)=B(\mathbf f)\,\middle|\,\mathbf f\right]\ \ge\ 1-\tfrac12\,u_{\mathbf f}^{\,M-1}.
+\label{eq28}
+\end{equation}
+The bound is tight at \textit{M} = 1, where the agreement equals \ensuremath{\tfrac{1}{2}} exactly. It is non-decreasing in \textit{M} and in the margin \textit{m}(\textbf{f}), and it tends to one as \textit{M} grows whenever \textit{u}\textbf{\textsubscript{f}} \textless{} 1.
+
+\textit{Proof.} See Appendix C. \ensuremath{\blacksquare}
+
+\textbf{Corollary 2 (symbol agreement).} Consider a symbol of eight bits read at one candidate, and let \textit{m}\textsubscript{min} be the smallest margin among its bits. Then
+
+\begin{equation}
+\Pr\!\left[\text{all eight bits agree}\,\middle|\,\mathbf f\right]\ \ge\ 1-\Pr\!\left[\lVert\mathbf G-\mathbf f\rVert\ge m_{\min}\right]^{M}.
+\label{eq29}
+\end{equation}
+\textit{Proof.} If \ensuremath{\|}\textbf{G}\textsuperscript{\ensuremath{\ast}} \ensuremath{-} \textbf{f}\ensuremath{\|} \textless{} \textit{m}\textsubscript{min}, every bit agrees, and Pr[min\ensuremath{{}_{\ell}} \ensuremath{\|}\textbf{G}\ensuremath{{}_{\ell}} \ensuremath{-} \textbf{f}\ensuremath{\|} \ensuremath{\geq} \textit{m}] = Pr[\ensuremath{\|}\textbf{G} \ensuremath{-} \textbf{f}\ensuremath{\|} \ensuremath{\geq} \textit{m}]\textit{\textsuperscript{M}} for independent candidates. \ensuremath{\blacksquare}
+
+Impostor symbol agreement is therefore not limited by the independent-bit value 2\ensuremath{{}^{- 8}}: the eight bits of a symbol share one selected candidate, so they agree or fail together.
+
+\textbf{Corollary 3 (stability--agreement tension).} Margin ranking selects bits with large \textit{m}(\textbf{f}), because those bits resist genuine perturbations smaller than the margin. By Theorem 5, the same selection maximizes the lower bound on impostor agreement.
+
+\subsection*{D. Tilted Gaussian Law}
+Theorems 3--5 bound and characterize the effect; to predict its size for a given bit we use exponential tilting. Let the population law be Gaussian, \textit{P} = \ensuremath{\mathcal{N}}(\ensuremath{\mu}, \ensuremath{\Sigma}), write \textbf{a} = \textbf{f} \ensuremath{-} \ensuremath{\mu}, and define the tilted law \textit{P}\textsubscript{\ensuremath{\theta}}(d\textbf{x}) \ensuremath{\propto} exp(\ensuremath{-}\ensuremath{\theta}\textit{D}\textbf{\textsubscript{f}}(\textbf{x}))\textit{P}(d\textbf{x}) for \ensuremath{\theta} \ensuremath{\geq} 0. Soft-min selection, which picks candidate \ensuremath{\ell} with probability proportional to exp(\ensuremath{-}\ensuremath{\theta}\textit{D}\ensuremath{{}_{\ell}}), selects from \textit{P}\textsubscript{\ensuremath{\theta}} as \textit{M} grows, and \textit{P}\textsubscript{\ensuremath{\theta}} is the minimum-relative-entropy law with a given mean selected distance \cite{r37}. For nearest-of-\textit{M} selection it is an approximation.
+
+\textbf{Theorem 6 (tilted law).} For Gaussian \textit{P},
+
+\begin{equation}
+\begin{gathered}P_\theta=\mathcal N\big(\mu+T_\theta\mathbf a,\ \Sigma_\theta\big),\\ \Sigma_\theta=(\Sigma^{-1}+2\theta Q)^{-1}=\Sigma^{1/{}2}\big(I+2\theta\,\Sigma^{1/{}2}Q\Sigma^{1/{}2}\big)^{-1}\Sigma^{1/{}2},\\ T_\theta=2\theta\,\Sigma_\theta Q ,\end{gathered}
+\label{eq30}
+\end{equation}
+so that a bit read at a candidate drawn from \textit{P}\textsubscript{\ensuremath{\theta}} agrees with its enrolled value with probability
+
+\begin{equation}
+\begin{gathered}A(\theta)=\Phi\!\left(\frac{s\,\big(\langle\mathbf w,\mu+T_\theta\mathbf a\rangle-\tau\big)}{\sqrt{\mathbf w^{\top}\Sigma_\theta\mathbf w}}\right),\\ s=\operatorname{sign}\big(\langle\mathbf w,\mathbf f\rangle-\tau\big),\end{gathered}
+\label{eq31}
+\end{equation}
+where \ensuremath{\Phi} is the standard normal distribution function. The tilt \ensuremath{\theta} is matched to data through the mean selected distance
+
+\begin{equation}
+\mathbb E_\theta[D\mid\mathbf a]=\operatorname{tr}(Q\Sigma_\theta)+\mathbf a^{\top}(I-T_\theta)^{\top}Q\,(I-T_\theta)\,\mathbf a .
+\label{eq32}
+\end{equation}
+\textit{Proof.} Completing the square in the exponent of the product of a Gaussian density and exp(\ensuremath{-}\ensuremath{\theta}\textit{D}\textbf{\textsubscript{f}}) \cite{r45} gives the precision \ensuremath{\Sigma}\ensuremath{{}^{- 1}} + 2\ensuremath{\theta}\textit{Q} and the mean \ensuremath{\mu} + 2\ensuremath{\theta}\ensuremath{\Sigma}\textsubscript{\ensuremath{\theta}}*Q\textbf{*a}; the second form of \ensuremath{\Sigma}\textsubscript{\ensuremath{\theta}} needs no inverse of \ensuremath{\Sigma}. Equation \eqref{eq31} is the probability that a Gaussian projection exceeds \ensuremath{\tau} on the enrolled side, and \eqref{eq32} is the mean of a Gaussian quadratic form. \ensuremath{\blacksquare}
+
+\textit{Reading.} Each eigen-direction of \ensuremath{\Sigma}\textsuperscript{\ensuremath{\tfrac{1}{2}}}\textit{Q}\ensuremath{\Sigma}\textsuperscript{\ensuremath{\tfrac{1}{2}}} with eigenvalue \ensuremath{\lambda} hands the fraction 2\ensuremath{\theta}\ensuremath{\lambda}/(1 + 2\ensuremath{\theta}\ensuremath{\lambda}) of the enrolled deviation \textbf{a} to the selected impostor candidate and shrinks the impostor's spread accordingly. Bits whose enrolled margin lies along directions that the matcher weights and the population spreads therefore agree most often for impostors. In Section IX-H we estimate \ensuremath{\mu}, \ensuremath{\Sigma} and \ensuremath{\theta} on calibration data, with \ensuremath{\theta} solving \eqref{eq32} for the mean descriptor distance of impostor correspondences, and compare \eqref{eq31} with the measured impostor agreement of every enrolled bit.
+
+\subsection*{E. Consequence for the Code Layer}
+The code layer of a minutia-local code-offset scheme reads its probe symbols at matcher-selected correspondences. It cannot be analysed with independent impostor bits of probability \ensuremath{\tfrac{1}{2}}. If \ensuremath{\alpha} is the impostor agreement of an observed symbol, then E[\textit{Y}\ensuremath{{}_{p}}] = 2\ensuremath{\alpha} \ensuremath{-} 1, so the expected impostor statistic is negative while \ensuremath{\alpha} \textless{} \ensuremath{\tfrac{1}{2}}, even when \ensuremath{\alpha} far exceeds 2\ensuremath{{}^{- 8}}. Dependence among the symbols of one attempt and heterogeneity across attempts fatten the upper tail of \textit{S}, however, so the code-only impostor release must be measured directly, and a matcher gate must precede the code. Section IX-H reports both measurements.
+
+\section*{VII. Enrollment and Recovery}
+\addcontentsline{toc}{section}{VII. Enrollment and Recovery}
+\subsection*{A. Union Reference}
+The three enrollment impressions are compared pairwise with the matcher of Section IV-F. A pair is \textit{accepted} if \textit{s} \ensuremath{\geq} 0.30 with at least four correspondences; enrollment fails if fewer than two impressions yield valid templates or if no pair is accepted. The reference impression maximizes the sum of its accepted pair scores,
+
+\begin{equation}
+r^\ast=\operatorname{arg\,max}_{r}\sum_{r'\ne r}s_{rr'}\,\mathbf 1\{(r,r')\text{ accepted}\},
+\label{eq33}
+\end{equation}
+with ties broken by the smaller index. Every other impression is aligned to it, directly or by composing the two rigid transforms of accepted pairs through the third impression, and an impression that cannot be aligned is excluded.
+
+Correspondences of accepted pairs with local affinity \eqref{eq15} of at least 0.30 are merged, in decreasing affinity, by a union--find structure \cite{r46} that never joins two observations of one impression. A component with two observations becomes a \textit{track}; a component with three observations becomes a track only if all three direct correspondences exist, and otherwise its observations are treated as unmatched. A track with \textit{m}\ensuremath{{}_{e}} observations and quality weights \textit{w}\textit{\textsubscript{o}} \ensuremath{\propto} \textit{q}\textit{\textsubscript{o}} receives the quality-weighted mean position, the weighted circular mean direction \cite{r43}, the weighted modal type, the componentwise median descriptor, and the reliability
+
+\begin{equation}
+\rho_e=\bar q_e\,\frac{m_e}{3}\,\bar\ell_e\exp\!\left[-\left(\frac{\sigma_{p,e}}{8}\right)^2-\left(\frac{\sigma_{\theta,e}}{\pi/12}\right)^2\right],
+\label{eq34}
+\end{equation}
+where \textit{\ensuremath{\bar{q}}}\ensuremath{{}_{e}} is the mean quality, \ensuremath{\bar{\ell}}\ensuremath{{}_{e}} the mean affinity of its direct correspondences, and \ensuremath{\sigma}\textit{\textsubscript{p}}\textsubscript{,}\textit{\textsubscript{e}} and \ensuremath{\sigma}\textsubscript{\ensuremath{\theta},}\textit{\textsubscript{e}} the quality-weighted root-mean-square positional (px) and angular (rad) dispersions of its observations after alignment.
+
+The \textit{union reference} keeps every track, ordered by decreasing \ensuremath{\rho}\ensuremath{{}_{e}}. It then adds aligned \textit{single observations}, that is, minutiae of aligned impressions that belong to no track, in decreasing order of quality; a single observation is skipped if an existing entry lies within 6 px and 30\ensuremath{^{\circ}} of it. At most 80 entries are kept, and enrollment fails with fewer than 12. Each entry carries a view envelope (Section VII-C): the componentwise minimum of its observations' lower quantiles and maximum of their upper quantiles.
+
+\subsection*{B. Survival Model}
+In a gate-passing genuine calibration attempt, entry \textit{e} \textit{survives} if the matcher returns a correspondence for it, \textit{y}\ensuremath{{}_{e}} = \textbf{1}\{\ensuremath{\exists} \textit{j}: (\textit{e}, \textit{j}) \ensuremath{\in} \ensuremath{\mathcal{C}}\}. Survival is predicted from eight enrollment-only features \textbf{x}\ensuremath{{}_{e}}: the observation fraction \textit{m}\ensuremath{{}_{e}}/3; the reliability \ensuremath{\rho}\ensuremath{{}_{e}} of \eqref{eq34}, set to zero for single observations; the minimum and the mean observed quality; the mean pairwise affinity (zero for single observations); the mean, over the entry's observations, of the fraction of the four directional-overlap views of Section VII-C that keep the observation; the distance of the entry from the quality-weighted centroid of all entries, divided by their root-mean-square distance; and the product of the minimum quality and the mean affinity. A ridge-penalized logistic model \cite{r47} on standardized features \textbf{\ensuremath{\tilde{x}}}\ensuremath{{}_{e}} gives
+
+\begin{equation}
+\begin{gathered}\hat\pi_e=\sigma(w_0+\mathbf w^{\top}\tilde{\mathbf x}_e),\\ (\hat w_0,\hat{\mathbf w})=\operatorname{arg\,max}_{w_0,\mathbf w}\sum_{e}\big[y_e\log\pi_e+(1-y_e)\log(1-\pi_e)\big]-\frac{\lambda}{2}\lVert\mathbf w\rVert^2,\end{gathered}
+\label{eq35}
+\end{equation}
+with \ensuremath{\lambda} = 1 and an unpenalized intercept, maximized by Newton--Raphson iteration.
+
+\subsection*{C. View Envelope and Keyed Centred Bits}
+Each impression is re-described under 17 deterministic views: the identity; four quality-weighted deletions, which drop minutia \textit{j} with probability 0.04 + 0.28(1 \ensuremath{-} \textit{q}\ensuremath{{}_{j}}); four jitters, which add Gaussian noise of standard deviation 3(1.1 \ensuremath{-} \textit{q}\ensuremath{{}_{j}}) px to the position in the minutia's frame and 8\ensuremath{^{\circ}}(1.1 \ensuremath{-} \textit{q}\ensuremath{{}_{j}}) to its direction; four directional overlap masks, which keep the \ensuremath{\lceil}0.7\textit{N}\ensuremath{\rceil} minutiae with the smallest projection on the axes at 0\ensuremath{^{\circ}}, 90\ensuremath{^{\circ}}, 180\ensuremath{^{\circ}} and 270\ensuremath{^{\circ}} from the direction of the best-quality minutia, measured from the quality-weighted centroid; and four 4\% strains about that centroid, two axis stretches diag(1 \ensuremath{\pm} 0.04, 1 \ensuremath{\mp} 0.04) and two shears, expressed in the same canonical axis. The random views use fixed seeds. Every view recomputes each anchor's RCH descriptor on the view's minutiae, the anchor itself always included. For component \textit{a} of minutia \textit{i}, the envelope is
+
+\begin{equation}
+L_{ia}=Q_{0.1}\{g^{(v)}_{ia}\}_{v=1}^{17},\qquad U_{ia}=Q_{0.9}\{g^{(v)}_{ia}\}_{v=1}^{17},
+\label{eq36}
+\end{equation}
+with linearly interpolated empirical quantiles. These are empirical stability statistics, not coverage guarantees, and they never alter the matching score.
+
+A comparison bit of entry \textit{e} contrasts components \textit{a} \textless{} \textit{b} through the population median \ensuremath{\tau}\textit{\textsubscript{ab}} of their difference, computed over every minutia of every valid image of the calibration databases. The enrolled value of a bit is decided by the entry's envelope interval of \textit{g}\textit{\textsubscript{a}} \ensuremath{-} \textit{g}\textit{\textsubscript{b}}, and a bit is \textit{stable} if \ensuremath{\tau}\textit{\textsubscript{ab}} lies outside that interval:
+
+\begin{equation}
+\begin{gathered}\tau_{ab}=\operatorname{median}\{g_a-g_b\},\\ z_{ab}=\begin{cases}1,&L_a-U_b>\tau_{ab}\\0,&U_a-L_b<\tau_{ab}\end{cases},\\ \gamma_{ab}=\frac{\operatorname{dist}\!\big(\tau_{ab},[L_a-U_b,\,U_a-L_b]\big)}{(U_a-L_a)+(U_b-L_b)+10^{-3}} .\end{gathered}
+\label{eq37}
+\end{equation}
+To keep the selection key-dependent, the 1,128 component pairs are ordered by HMAC-SHA-256 \cite{r18} under the pair key of the record, with the record's salt and the entry's keyed label in the message; pairs that involve a structural zero of Proposition 3(ii) are excluded, and the first 256 of the remaining pairs form the entry's candidate pool. The stable candidates are ranked by decreasing normalized margin \ensuremath{\gamma}\textit{\textsubscript{ab}}, ties by keyed rank. The first 32 form at most four symbols of eight bits, packed most significant bit first, so an entry with \ensuremath{\kappa}\ensuremath{{}_{e}} complete symbols offers \ensuremath{\kappa}\ensuremath{{}_{e}} \ensuremath{\leq} 4 of them. The thresholds are centred on the calibration population, so each bit is \textit{centred} in the sense of Section VI-A.
+
+\subsection*{D. Variable-Length Allocation and Code}
+Following Corollary 1 and Proposition 4, entries are visited in decreasing \ensuremath{\hat{\pi}}\ensuremath{{}_{e}} (ties by keyed label), and entry \textit{e} contributes
+
+\begin{equation}
+b_e=\min\Big(4,\ \kappa_e,\ 255-\sum_{e'\prec e}b_{e'}\Big),\qquad n=\sum_e b_e,\qquad 48\le n\le255
+\label{eq38}
+\end{equation}
+symbols, where \textit{e}\ensuremath{'} \ensuremath{\prec} \textit{e} ranges over the entries visited before \textit{e}. Enrollment fails if \textit{n} \textless{} 48. The cap of four symbols per entry is a fixed design constant that limits the weight of a single entry. Symbols are interleaved across entries: the first symbols of all entries in keyed-label order, then their second symbols, and so on. A uniformly random secret \textit{m} of \textit{k} = 16 bytes is encoded with the shortened RS(\textit{n}, 16) code over GF(2\ensuremath{{}^{8}}) with primitive polynomial \textit{x}\ensuremath{{}^{8}} + \textit{x}\ensuremath{{}^{4}} + \textit{x}\ensuremath{{}^{3}} + \textit{x}\ensuremath{{}^{2}} + 1, generator 2 and first consecutive root exponent 0 \cite{r44}, and bound by \eqref{eq18}. The verifier is \textit{v} = HMAC-SHA-256(\textit{K}\textsubscript{ver}, \textit{D}\textsubscript{ver} \ensuremath{\|} \textit{m}). The predicted release probability of the record, \eqref{eq20} with the fold's homogeneous law (\textit{a}, \ensuremath{\varepsilon}) and the \ensuremath{\hat{\pi}}\ensuremath{{}_{e}}, is recorded for calibration analysis and enters no decision.
+
+\subsection*{E. Probe Decisions, Retention and Decoding}
+At the probe, the sealed reference is compared with the probe template, and recovery stops unless the gate \eqref{eq17} passes. Symbol \textit{p} of entry \textit{e} is read at the probe minutia \textit{j} paired with \textit{e}; the symbols of an entry without a correspondence are erased. Each bit is the hard decision on the probe descriptor \textbf{g}\ensuremath{'}\ensuremath{{}_{j}}, and its normalized confidence uses the probe's own view envelope:
+
+\begin{equation}
+\begin{gathered}\hat z_{ab}=\mathbf 1\{g'_{ja}-g'_{jb}>\tau_{ab}\},\\ \zeta_{ab}=\frac{\lvert g'_{ja}-g'_{jb}-\tau_{ab}\rvert}{(U'_{ja}-L'_{ja})+(U'_{jb}-L'_{jb})+10^{-3}} .\end{gathered}
+\label{eq39}
+\end{equation}
+A byte-error model, fitted with the estimator of \eqref{eq35}, predicts the error probability of an observed symbol from six regressors, the mean and the minimum of log(\ensuremath{\zeta} + 10\ensuremath{{}^{- 3}}) over its eight bits, the affinity \ensuremath{\ell}\ensuremath{{}_{e j}} of the correspondence \eqref{eq15}, the probe quality \textit{q}\ensuremath{'}\ensuremath{{}_{j}}, the observation fraction \textit{m}\ensuremath{{}_{e}}/3 and the survival estimate \ensuremath{\hat{\pi}}\ensuremath{{}_{e}}:
+
+\begin{equation}
+\hat\varepsilon_p=\sigma\!\left(\vartheta_0+\boldsymbol\vartheta^{\top}\widetilde{\big[\overline{\log(\zeta+10^{-3})},\ \min\log(\zeta+10^{-3}),\ \ell_{ej},\ q'_j,\ m_e/3,\ \hat\pi_e\big]}\right),
+\label{eq40}
+\end{equation}
+where the tilde denotes standardization. The symbol is retained if and only if \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}} \ensuremath{\leq} \ensuremath{\tfrac{1}{2}}, by \eqref{eq22}, and the GMD schedule \ensuremath{\mathcal{J}} = (0, 4, 8, 16, 32) of \eqref{eq23} erases the retained symbols in decreasing order of \ensuremath{\hat{\varepsilon}}\ensuremath{{}_{p}}. Each attempt decodes \textbf{z}\ensuremath{'} \ensuremath{\oplus} \textbf{h} with its erasure set, and the first candidate that matches the verifier is accepted.
+
+\textit{Calibration.} All fitted quantities come from calibration databases only (Section VIII-C). The thresholds \ensuremath{\tau}\textit{\textsubscript{ab}} are population medians. The survival model \eqref{eq35} is fitted on the entries of every calibration reference in its gate-passing genuine attempts. For the byte-error model, every calibration reference is enrolled with fixed test keys, and every read symbol of a gate-passing genuine attempt contributes its regressors and the label ``read byte differs from enrolled byte''. The homogeneous law of \eqref{eq20} is \textit{a} = the share of read calibration symbols that rule \eqref{eq22} erases and \ensuremath{\varepsilon} = the error rate of the retained ones.
+
+\subsection*{F. Keys and Sealed Record}
+All subkeys are derived from the application key with HKDF-SHA-256 \cite{r19}, and the released key is derived from the decoded secret:
+
+\begin{equation}
+\begin{gathered}(K_{\mathrm{enc}},K_{\mathrm{ver}},K_{\mathrm{aux}},K_{\mathrm{pair}})=\operatorname{HKDF}\big(K_{\mathrm{app}},\ \text{salt},\ D_{\mathrm{keys}}\Vert\text{appID},\ 128\big),\\ K=\operatorname{HKDF}\big(m,\ \nu,\ D_{\mathrm{final}}\Vert\text{appID},\ 32\big),\end{gathered}
+\label{eq41}
+\end{equation}
+where the arguments are the input key, the salt, the context string and the output length in bytes, the \textit{D} are fixed domain-separation strings, the salt is 16 random bytes per record, and \ensuremath{\nu} is a 16-byte random revocation nonce. \textit{K}\textsubscript{enc} encrypts the record, \textit{K}\textsubscript{ver} keys the verifier, \textit{K}\textsubscript{pair} keys the entry labels and the bit-candidate order, and \textit{K}\textsubscript{aux} is derived but not used by the record. Re-enrollment draws a fresh secret, salt and revocation nonce, so released keys are revocable. The 256-bit output length is not a claim of 256 bits of biometric entropy.
+
+The record is the public header followed by one AES-256-GCM ciphertext \cite{r17}:
+
+\begin{equation}
+\text{record}=H\,\Vert\,\operatorname{AES\text{-}GCM}_{K_{\mathrm{enc}}}\big(\text{nonce},\ \operatorname{pad}(\text{payload}),\ \text{AD}=H\big),
+\label{eq42}
+\end{equation}
+where \textit{H} contains a magic string, the schema and algorithm identifiers, the digest of the calibration model, the SHA-256 digest of the application identifier, the salt, the 12-byte GCM nonce and the revocation nonce. The payload holds the sealed reference (per entry: position, direction, type, quality, 48-component descriptor, the eight survival features and the observation count), the symbol selection (per symbol: its entry and the indices of its eight component pairs), \textit{n}, \textit{k}, the helper \textbf{h} and the verifier. It carries no envelope and no enrolled symbol. It is prefixed with its length and zero-padded to 44,032 bytes, so every record has the same length of 44,181 bytes. The header is authenticated as associated data, so any change to it or to the ciphertext makes opening fail.
+
+\subsection*{G. Procedure Summary}
+\textit{Enrollment} (three impressions): extract and select minutiae (Section III-B); compute RCH descriptors \eqref{eq5} and view envelopes \eqref{eq36}; build the union reference \eqref{eq33}--\eqref{eq34}; derive keys \eqref{eq41} and keyed labels; select the stable bits of every entry \eqref{eq37}; predict survival \eqref{eq35}; allocate symbols \eqref{eq38}; bind a fresh secret \eqref{eq18}; seal the record \eqref{eq42}.
+
+\textit{Recovery} (one probe): extract and select minutiae; compute descriptors and the probe's view envelope; open the record; match and apply the gate \eqref{eq17}; read symbols \eqref{eq39}; predict byte errors \eqref{eq40} and apply retention \eqref{eq22}; decode with the GMD schedule \eqref{eq23} and the verifier; derive the released key \eqref{eq41}.
+
+\section*{VIII. Experimental Protocol}
+\addcontentsline{toc}{section}{VIII. Experimental Protocol}
+\subsection*{A. Data and Admission}
+We use the FVC2000 \cite{r48}, FVC2002 \cite{r49} and FVC2004 \cite{r50} Set B databases DB1--DB4, ten fingers with eight impressions each, 960 images in all. A database is admitted only if its edition-specific metadata, the decoded dimensions of every image, the complete finger \ensuremath{\times} impression grid and a deterministic content digest all match; any mismatch stops the run. Resolutions are 500 dpi except FVC2002 DB2 (569 dpi) and FVC2004 DB3 (512 dpi). These experiments are FVC-aligned proxy evaluations, not official FVC-onGoing \cite{r41} results. The verification route was additionally evaluated by the FVC-onGoing organizers on the FV-STD-1.0 benchmark (Section IX-J). Two images of FVC2000 DB1 (finger 110, impressions 1 and 3) yield fewer than eight minutiae and therefore ghost templates.
+
+The hypotheses, margins, statistics and the evaluation runner were frozen in a preregistration \cite{r51} (SHA-256 05ac8368\ldots{}9d08) before the final configuration was run on FVC2004. In the design study that fixed this configuration (Section VIII-F), every decision was taken on FVC2000 and FVC2002 only, and FVC2004 serves as the \textit{evaluation edition} for the four hypotheses.
+
+\subsection*{B. Enrollment Splits and Attempts}
+Four predeclared enrollment triplets are used: \{1, 2, 3\}, \{4, 5, 6\}, \{1, 4, 7\} and \{2, 5, 8\}; the other five impressions of every finger are probes. Each database and triplet yields 50 genuine attempts and 450 impostor attempts (each record against the five probes of each of the nine other fingers), that is 800 genuine and 7,200 impostor attempts per edition. Enrollment failures count as non-releases of the genuine attempts; the 90 impostor attempts against the two records that failed to enroll are not counted, which leaves 21,510 impostor attempts in all.
+
+\subsection*{C. Calibration}
+Calibration is leave-one-database-out within edition and triplet: \ensuremath{\tau}, the survival model, the byte-error model and the symbol law used for database \textit{d} are fitted on the other three databases of \textit{d}'s edition with the same triplet (Section VII-E). Forty-eight models are fitted in all, and no evaluated database enters its own calibration.
+
+\subsection*{D. Configurations}
+Table I lists the configurations. All coded configurations use the same minutiae, union references, matcher and gate as SCTC; only the coding layer changes. B1 and B2 are our implementations of the classical fuzzy commitment \cite{r2} and of reliable-component selection \cite{r14}, not the systems of those authors. The fixed-length configurations require at least 12 entries with symbols. Two further ablations change the representation and are run on triplet \{1, 2, 3\} only: the hard descriptor (\textit{s} = 0 throughout) and a reference of multi-observation tracks only (no single observations).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Compared configurations. Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_I.json}.}
+\begin{tabularx}{\linewidth}{lYYYY}
+\toprule
+\textbf{\textbf{ID}} & \textbf{\textbf{Bits}} & \textbf{\textbf{Code and allocation}} & \textbf{\textbf{Probe decoding}} & \textbf{\textbf{Role}} \\ \midrule
+SCTC & centred, margin-ranked \eqref{eq37} & RS(\textit{n}, 16), 48 \ensuremath{\leq} \textit{n} \ensuremath{\leq} 255, by survival \eqref{eq38} & retention \eqref{eq22}, GMD \eqref{eq23} & method under test \\
+B0 & --- & stored key & released iff the gate \eqref{eq17} passes & stored-key design \\
+B1 & zero threshold, first 32 stable pairs in keyed order & RS(48, 16), round robin over entry labels & one decoding, unmatched entries erased & classical fuzzy commitment \\
+B2 & as SCTC & RS(48, 16), by survival & one decoding, unmatched entries erased & strongest conventional coded baseline \\
+B3 & --- & --- & NBIS BOZORTH3 \cite{r8} score, default settings & attributed verification control \\
+fixed 48 & as SCTC & RS(48, 16), by survival & retention, GMD & ablation \\
+single hard & as SCTC & as SCTC & one decoding, no retention & ablation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\subsection*{E. Hypotheses and Safety Gates}
+The hypotheses are evaluated on FVC2004, pooling its four databases and four triplets (800 genuine and 7,200 impostor attempts). Their margins were confirmed by the authors before the preregistration was frozen.
+
+\begin{itemize}
+\item \textbf{H1 (repeatability against the strongest coded baseline).} SCTC \ensuremath{-} B2 in genuine release is at least +10 percentage points (pp), with a lower interval bound above zero.
+\item \textbf{H2 (cost of binding against the stored-key design).} SCTC \ensuremath{-} B0 in genuine release has a lower interval bound above \ensuremath{-}10 pp.
+\item \textbf{H3 (zero-effort security at the operating point).} With the gate on, the exact one-sided 95\% upper bound on the SCTC impostor release rate is at most 0.1\%.
+\item \textbf{H4 (accuracy comparability).} The macro dense EER of the SCTC matcher minus that of BOZORTH3 over the FVC2004 databases has an upper interval bound of at most +1.0 pp.
+\end{itemize}
+The same quantities over all twelve databases and per edition are secondary results. The safety gates, over all databases and triplets, are S1, at most 2\% enrollment failures (at most 9 of 480 records); S2, every record has the same length, the public header holds only the fields of Section VII-F, and no enrolled symbol appears outside the ciphertext; and S3, no evaluated database enters its own calibration.
+
+\subsection*{F. Design Study}
+Before the preregistration, candidate changes to the method were tested in a design study on FVC2000 and FVC2002 only (triplet \{1, 2, 3\}, 400 genuine attempts), each against a go/no-go rule frozen before the run. Section IX-H reports the outcomes that bear on the code layer. The study began with an 80-component descriptor that appended a 32-component persistence-image block \cite{r52}, computed with GUDHI \cite{r53}, to the 48 RCH components; the block was removed when it was shown to have no effect (Section IX-H).
+
+\subsection*{G. Statistics}
+Intervals for differences in genuine release are 95\% finger-cluster bootstrap intervals \cite{r54} with 2,000 draws (seed 20261118); a cluster is one finger of one database, pooled over triplets, and paired configurations are resampled jointly. Single release rates have exact Clopper--Pearson intervals \cite{r55}, and for zero observed events among \textit{N} attempts the exact one-sided 95\% upper bound is 1 \ensuremath{-} 0.05\textsuperscript{1/}\textit{\textsuperscript{N}}. Paired configurations are also compared with exact two-sided sign tests on discordant attempts \cite{r56}.
+
+Verification uses a dense protocol per database: all 280 genuine image pairs (impressions \textit{i} \textless{} \textit{j} of one finger) and all 2,880 cross-finger image pairs, each scored once by the matcher with the first image as reference. Comparisons that involve a ghost template score zero. With FMR(\textit{t}) the share of impostor scores at least \textit{t} and FNMR(\textit{t}) the share of genuine scores below \textit{t}, over the set \ensuremath{\mathcal{S}} of observed scores together with 0 and 1, the EER follows the FVC definition \cite{r48}:
+
+\begin{equation}
+\begin{gathered}t_1=\max\{t\in\mathcal S:\mathrm{FNMR}(t)\le\mathrm{FMR}(t)\},\\ t_2=\min\{t\in\mathcal S:\mathrm{FNMR}(t)\ge\mathrm{FMR}(t)\},\\ \mathrm{EER}=\tfrac12\big(\mathrm{EER}_{\mathrm{low}}+\mathrm{EER}_{\mathrm{high}}\big),\end{gathered}
+\label{eq43}
+\end{equation}
+where [EER\textsubscript{low}, EER\textsubscript{high}] = [FNMR(\textit{t}\ensuremath{{}_{1}}), FMR(\textit{t}\ensuremath{{}_{1}})] if FNMR(\textit{t}\ensuremath{{}_{1}}) + FMR(\textit{t}\ensuremath{{}_{1}}) \ensuremath{\leq} FMR(\textit{t}\ensuremath{{}_{2}}) + FNMR(\textit{t}\ensuremath{{}_{2}}), and [FMR(\textit{t}\ensuremath{{}_{2}}), FNMR(\textit{t}\ensuremath{{}_{2}})] otherwise. FMR100 and FMR1000 are the lowest FNMR at FMR \ensuremath{\leq} 1\% and \ensuremath{\leq} 0.1\%; an operating point FMR \ensuremath{\leq} \textit{x} is reported only if the number of impostor scores is at least 3/\textit{x} \cite{r57}, so FMR1000 is not estimable with 2,880 impostor pairs. ZeroFMR is the lowest FNMR at FMR = 0. For H4, fingers are resampled within each database, genuine pairs are weighted by their finger's multiplicity and impostor pairs by the product of both multiplicities, and the macro EER is the mean over databases. DET curves follow \cite{r58}. The calibration of the predicted release probability is summarized by the expected calibration error over \textit{B} = 8 equal-count bins \cite{r59},
+
+\begin{equation}
+\mathrm{ECE}=\sum_{b=1}^{B}\frac{\lvert\mathcal I_b\rvert}{N}\,\Big\lvert\overline{\hat P}_b-\overline{O}_b\Big\rvert ,
+\label{eq44}
+\end{equation}
+where \ensuremath{\mathcal{I}}\textit{\textsubscript{b}} is the set of gate-passing genuine attempts in bin \textit{b}, and the two means are the mean predicted release probability and the observed release rate in that bin.
+
+\section*{IX. Results}
+\addcontentsline{toc}{section}{IX. Results}
+\subsection*{A. Verification of the Implementation}
+Every theoretical result that the implementation relies on was checked numerically on seeded synthetic data. The RCH recursion (Theorem 1) agrees with brute-force enumeration of all joint displacement states to within 1.2 \ensuremath{\times} 10\ensuremath{{}^{- 1 2}}, and the release law (Theorem 2) agrees with exhaustive enumeration of survival and symbol outcomes to within 7.5 \ensuremath{\times} 10\ensuremath{{}^{- 1 5}}. In anisotropic Gaussian populations with nearest-of-\textit{M} selection, the agreement of selected and unselected candidates at equal distance differs by at most 0.006 (Theorem 3), the selected agreement stays below the ceiling \eqref{eq26} (Theorem 4), and the tilted law \eqref{eq31}, with \ensuremath{\theta} matched by \eqref{eq32}, predicts the measured agreement within 0.007 for dimensions 44 and 80 and \textit{M} \ensuremath{\in} \{5, 20\} (Theorem 6). On all 23,900 evaluated attempts with an enrolled record, genuine and impostor, criterion \eqref{eq23} and real Reed--Solomon decoding with the keyed verifier gave the same release decision.
+
+\subsection*{B. Preregistered Hypotheses}
+All four preregistered hypotheses are supported on the evaluation edition (Table II). SCTC released the key in 670 of 800 genuine FVC2004 attempts (83.8\%, exact 95\% interval 81.0--86.2\%), against 495 (61.9\%) for B2 and 48 (6.0\%) for B1. The gain over B2, +21.9 pp, is more than twice the preregistered margin; SCTC won 175 discordant attempts and lost none (sign test \textit{p} = 4.2 \ensuremath{\times} 10\ensuremath{{}^{- 5 3}}). The stored-key design B0 released 695 (86.9\%), so binding the key into the code cost 3.1 pp, well inside the preregistered tolerance; all 25 discordant attempts favour B0 (\textit{p} = 6.0 \ensuremath{\times} 10\ensuremath{{}^{- 8}}). No impostor released a key among 7,200 gated attempts, and the SCTC matcher's macro EER was 1.07 pp lower than that of BOZORTH3.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Preregistered hypotheses: estimates with 95\% finger-cluster bootstrap intervals (H1, H2, H4) or exact one-sided upper bounds (H3). FVC2004 is the evaluation edition; the other columns are secondary. Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_II.json}.}
+\begin{tabularx}{\linewidth}{YYYYY}
+\toprule
+\textbf{\textbf{Hypothesis (criterion)}} & \textbf{\textbf{FVC2004}} & \textbf{\textbf{All twelve}} & \textbf{\textbf{FVC2000}} & \textbf{\textbf{FVC2002}} \\ \midrule
+H1: SCTC \ensuremath{-} B2 \ensuremath{\geq} +10 pp, lower bound \textgreater{} 0 & \textbf{+21.9} [17.4, 26.3], met & +18.6 [15.9, 21.4], met & +15.1 [10.8, 19.6], met & +18.8 [14.1, 24.1], met \\
+H2: SCTC \ensuremath{-} B0, lower bound \textgreater{} \ensuremath{-}10 pp & \textbf{\ensuremath{-}3.1} [\ensuremath{-}5.1, \ensuremath{-}1.5], met & \ensuremath{-}5.5 [\ensuremath{-}7.5, \ensuremath{-}3.7], met & \ensuremath{-}7.4 [\ensuremath{-}11.8, \ensuremath{-}3.6], not met & \ensuremath{-}6.0 [\ensuremath{-}9.6, \ensuremath{-}2.9], met \\
+H3: gate-on impostor upper bound \ensuremath{\leq} 0.1\% & \textbf{0/{}7,200}, \ensuremath{\leq} 0.042\%, met & 0/{}21,510, \ensuremath{\leq} 0.014\%, met & 0/{}7,110, \ensuremath{\leq} 0.042\%, met & 0/{}7,200, \ensuremath{\leq} 0.042\%, met \\
+H4: EER(SCTC) \ensuremath{-} EER(B3), upper bound \ensuremath{\leq} +1 pp & \textbf{\ensuremath{-}1.07} [\ensuremath{-}2.23, +0.69], met & \ensuremath{-}1.43 [\ensuremath{-}1.99, \ensuremath{-}0.25], met & \ensuremath{-}1.26 [\ensuremath{-}2.62, +1.14], not met & \ensuremath{-}1.95 [\ensuremath{-}3.06, \ensuremath{-}0.74], met \\
+Macro EER, SCTC matcher / BOZORTH3 & 7.43\% / 8.50\% & 6.37\% / 7.80\% & 8.09\% / 9.35\% & 3.60\% / 5.55\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Over all twelve databases the same four criteria hold. Per edition, FVC2000 misses two of them: the stored-key gap reaches \ensuremath{-}11.8 pp at its lower bound, and the EER interval extends to +1.14 pp. FVC2000 is also the edition with the lowest release for every configuration except B1 (Table III).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/release_by_configuration.pdf}
+\caption{Genuine key release by configuration on FVC2004 (left) and on all twelve databases (right), with exact 95\% intervals. Enrollment failures count as non-releases. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/release_by_configuration.pdf}.}
+\end{figure}
+\subsection*{C. Release by Configuration and Edition}
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Genuine release (count and rate) and impostor release by configuration and edition. Four triplets per database; 800 genuine attempts per edition. Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_III.json}.}
+\begin{tabularx}{\linewidth}{YlllY}
+\toprule
+\textbf{\textbf{Configuration}} & \textbf{\textbf{FVC2000}} & \textbf{\textbf{FVC2002}} & \textbf{\textbf{FVC2004}} & \textbf{\textbf{All twelve}} \\ \midrule
+SCTC & 612 (76.5\%) & 713 (89.1\%) & 670 (83.8\%) & 1,995 (83.1\%) \\
+B0, stored key & 671 (83.9\%) & 761 (95.1\%) & 695 (86.9\%) & 2,127 (88.6\%) \\
+B2, reliable bits, RS(48, 16) & 491 (61.4\%) & 563 (70.4\%) & 495 (61.9\%) & 1,549 (64.5\%) \\
+B1, fuzzy commitment, RS(48, 16) & 118 (14.8\%) & 172 (21.5\%) & 48 (6.0\%) & 338 (14.1\%) \\
+Fixed 48 symbols (ablation) & 534 (66.8\%) & 609 (76.1\%) & 555 (69.4\%) & 1,698 (70.8\%) \\
+Single hard decoding (ablation) & 531 (66.4\%) & 622 (77.8\%) & 560 (70.0\%) & 1,713 (71.4\%) \\
+Impostor releases, gate on (every configuration) & 0/{}7,110 & 0/{}7,200 & 0/{}7,200 & 0/{}21,510 \\
+SCTC impostor releases, gate bypassed & 82/{}7,110 & 190/{}7,200 & 211/{}7,200 & 483/{}21,510 (2.25\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+SCTC ranks second after the stored-key design in every edition and releases between 15.1 pp (FVC2000) and 21.9 pp (FVC2004) more often than B2. The conventional fuzzy commitment B1 is far behind, which reflects the cost of zero thresholds and a single hard decoding at a fixed length of 48 symbols.
+
+\subsection*{D. Database-Level Repeatability}
+Table IV and Fig. 3 resolve the results by database. SCTC releases between 57.5\% (FVC2000 DB3) and 97.5\% (FVC2002 DB2) of genuine attempts, and it exceeds B2 on every database. The gap to B0 is at most 2.0 pp on five databases and largest on FVC2002 DB3 (16.5 pp) and FVC2000 DB4 (14.5 pp).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Per-database results (four triplets; 200 genuine attempts per database). Release counts; dense-protocol EER and FVC operating points of the SCTC matcher; EER of BOZORTH3 (B3). FMR1000 is not estimable with 2,880 impostor pairs. Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_IV.json}.}
+\begin{tabularx}{\linewidth}{llllllllY}
+\toprule
+\textbf{\textbf{Database}} & \textbf{\textbf{SCTC}} & \textbf{\textbf{B0}} & \textbf{\textbf{B2}} & \textbf{\textbf{B1}} & \textbf{\textbf{EER SCTC}} & \textbf{\textbf{EER B3}} & \textbf{\textbf{FMR100}} & \textbf{\textbf{ZeroFMR}} \\ \midrule
+FVC2000 DB1 & 177 & 179 & 152 & 41 & 8.56\% & 10.76\% & 11.8\% & 12.5\% \\
+FVC2000 DB2 & 164 & 170 & 136 & 36 & 6.93\% & 8.54\% & 10.4\% & 15.0\% \\
+FVC2000 DB3 & 115 & 137 & 84 & 1 & 9.37\% & 10.74\% & 15.0\% & 22.1\% \\
+FVC2000 DB4 & 156 & 185 & 119 & 40 & 7.50\% & 7.35\% & 11.8\% & 23.6\% \\
+FVC2002 DB1 & 185 & 194 & 137 & 39 & 3.20\% & 4.83\% & 3.9\% & 8.6\% \\
+FVC2002 DB2 & 195 & 197 & 177 & 69 & 1.43\% & 2.41\% & 1.4\% & 5.0\% \\
+FVC2002 DB3 & 148 & 181 & 110 & 32 & 5.00\% & 9.16\% & 7.5\% & 14.6\% \\
+FVC2002 DB4 & 185 & 189 & 139 & 32 & 4.79\% & 5.81\% & 8.2\% & 15.4\% \\
+FVC2004 DB1 & 160 & 168 & 109 & 7 & 5.70\% & 10.07\% & 8.9\% & 28.2\% \\
+FVC2004 DB2 & 156 & 169 & 103 & 8 & 13.20\% & 14.52\% & 20.4\% & 25.4\% \\
+FVC2004 DB3 & 184 & 184 & 143 & 10 & 1.88\% & 4.07\% & 2.5\% & 3.9\% \\
+FVC2004 DB4 & 170 & 174 & 140 & 23 & 8.93\% & 5.34\% & 11.8\% & 17.5\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/database_level.pdf}
+\caption{Per database: genuine release with exact 95\% intervals (top), dense EER of the SCTC matcher and of BOZORTH3 (middle), and impostor release with the gate bypassed together with the exact one-sided 95\% upper bound for the gate-on rate, at which no release was observed (bottom). Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/database_level.pdf}.}
+\end{figure}
+Figs. 4 and 5 show the outcome of every enrolled-finger and probe-finger combination. With the gate on, every off-diagonal cell is empty in all twelve databases. With the gate bypassed, the 483 impostor releases fall in 194 of the 1,080 enrolled-finger and probe-finger pairs, and 62\% of them in the 5\% of pairs with the most releases; six pairs release in at least 10 of their 20 attempts. Impostor releases are therefore concentrated on similar finger pairs rather than spread uniformly, which is the dependence analysed in Section IX-H.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/heatmap_gate_on.pdf}
+\caption{SCTC outcomes with the gate on. Rows are enrolled fingers and columns probe fingers; each cell shows the share of its 20 attempts (four triplets \ensuremath{\times} five probes) that release the key. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/heatmap_gate_on.pdf}.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/heatmap_gate_bypassed.pdf}
+\caption{As Fig. 4 with the gate bypassed: the code layer alone. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/heatmap_gate_bypassed.pdf}.}
+\end{figure}
+\subsection*{E. Ablations}
+Every coding component contributes (Fig. 6). Over all twelve databases, a fixed code of 48 symbols with the same bits, retention and GMD schedule loses 12.4 pp [\ensuremath{-}14.5, \ensuremath{-}10.3], and the variable-length code with a single decoding and no retention loses 11.8 pp [\ensuremath{-}13.8, \ensuremath{-}9.8]; neither ablation wins a single discordant attempt (297 and 282 losses). On FVC2004 the losses are 14.4 and 13.8 pp. A reference of multi-observation tracks only, without single observations, loses 7.7 pp [\ensuremath{-}11.2, \ensuremath{-}4.5] on triplet \{1, 2, 3\} (2 wins, 48 losses, \textit{p} = 2.3 \ensuremath{\times} 10\ensuremath{{}^{- 1 2}}).
+
+The hard descriptor (\textit{s} = 0) changes genuine release by +0.2 pp [\ensuremath{-}1.0, +1.5] (8 wins, 7 losses). The RCH smoothing therefore has no measurable system-level effect at the operating point, and we present RCH as an analytical contribution: an exact, computable expectation with the stability properties of Propositions 1--3, not a source of the repeatability gain.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ablations.pdf}
+\caption{Ablations: difference in genuine release (ablation \ensuremath{-} SCTC) with 95\% finger-cluster bootstrap intervals, on FVC2004 (top) and over all twelve databases (bottom; the hard-descriptor and tracks-only ablations on triplet \{1, 2, 3\}). Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/ablations.pdf}.}
+\end{figure}
+\subsection*{F. Failure Anatomy and Calibration}
+Of the 2,400 genuine attempts, 1,995 released the key, 263 failed at the gate, 132 failed in the decoder after passing the gate, and 10 belonged to the two records that failed to enroll (Fig. 7, left). The gate is the dominant failure stage on FVC2000 (119 attempts) and FVC2004 (105), whereas decoder failures dominate on FVC2002 (48 against 39). Given a passed gate, SCTC released the key in 1,995 of 2,127 attempts (93.8\%); B0 releases in all of them by construction, so the 132 decoder failures are exactly the cost of binding.
+
+The enrolled codes have \textit{n} between 76 and 255 symbols (median 224.5); 189 of the 478 records reach the field limit of 255. Union references hold 19 to 80 entries (median 57). Across the 48 calibration folds the fitted symbol law has \textit{a} between 0.125 and 0.257 and \ensuremath{\varepsilon} between 0.093 and 0.142, well below \ensuremath{\tfrac{1}{2}}, as Corollary 1 requires.
+
+The predicted release probability \eqref{eq20} is over-confident (Fig. 7, right). Over the gate-passing genuine attempts its mean is 0.997, whereas the observed release rate is 0.938, and the ECE \eqref{eq44} is 0.059. The design study found the same over-confidence and attributed it to correlated symbol errors within an attempt, which Theorem 2 excludes by assumption: a slightly wrong pose or local distortion corrupts many symbols at once. A mixture over coverage scenarios did not remove it (Table V). The prediction enters no decision of SCTC, but it should not be read as a calibrated per-record success probability.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/failure_and_calibration.pdf}
+\caption{Left: outcome stage of genuine attempts per edition. Right: predicted single-attempt release probability \eqref{eq20} against observed release for gate-passing genuine attempts, in eight equal-count bins. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/failure_and_calibration.pdf}.}
+\end{figure}
+\subsection*{G. Verification Accuracy}
+On the verification route, which compares single-image templates, the SCTC matcher reaches a lower EER than BOZORTH3 on 10 of the 12 databases (Table IV), and its macro EER over all databases is 6.37\% against 7.80\% (Fig. 8). The exceptions are FVC2000 DB4 (7.50\% against 7.35\%) and FVC2004 DB4 (8.93\% against 5.34\%). REJ\_ENROLL is 2 of 960 images, the two ghost templates of FVC2000 DB1. At FMR \ensuremath{\leq} 1\%, the FNMR ranges from 1.4\% (FVC2002 DB2) to 20.4\% (FVC2004 DB2). With 2,880 impostor pairs per database, FMR1000 and FMR10000 are not estimable, and the ZeroFMR values in Table IV rest on few impostor scores. In the dense protocol, only 5 of the 34,560 impostor scores reach the gate threshold of 0.47, whereas 80.9\% of the genuine scores do (Fig. 9).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/det_curves.pdf}
+\caption{DET curves of the SCTC matcher and BOZORTH3 on the dense protocol, databases pooled per edition. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/det_curves.pdf}.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/score_distributions.pdf}
+\caption{Genuine and impostor score distributions of the SCTC matcher on the dense protocol, all databases. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/score_distributions.pdf}.}
+\end{figure}
+\subsection*{H. The Code Layer: Selection-Induced Agreement and the Collision Floor}
+\textit{Measured agreement.} With the gate bypassed, impostor symbols read at matched entries agree with the enrolled symbol in 22.7\% of 818,253 reads, compared with 2\ensuremath{{}^{- 8}} \ensuremath{\approx} 0.4\% for independent uniform bytes. Retention by the byte-error model raises impostor agreement to 44.0\% of the 310,882 retained symbols, whereas genuine agreement rises from 72.7\% to 86.9\%. Retention thus selects agreeing impostor symbols too, although it never sees the enrolled value, which Section VI anticipates for any rule correlated with the selected distance. Retained impostor agreement stays below \ensuremath{\tfrac{1}{2}}, so the impostor release statistic is negative on average (median \textit{S} = \ensuremath{-}2 against 55 for genuine attempts), but its upper tail is heavy: the 99th and 99.9th percentiles are 17 and 31.5 and the maximum is 45, far above what independent symbols would allow.
+
+\textit{Release--security frontier.} With the gate bypassed, the code layer alone released keys for 483 of 21,510 impostor attempts (2.25\%) at \textit{k} = 16. Because criterion \eqref{eq23} is exact, the same symbol outcomes give the release at larger message lengths \textit{k} (Fig. 10). Gate-bypassed impostor releases fall to 119, 33, 6 and 0 at \textit{k} = 24, 32, 40 and 48, while gated genuine release falls from 1,995 to 1,879, 1,710, 1,561 and 1,384 of 2,400. A code layer that stops these impostors on its own would therefore cost about a quarter of the genuine releases; SCTC instead keeps \textit{k} = 16 behind the gate.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/release_statistic_and_frontier.pdf}
+\caption{Left: distribution of the release statistic \textit{S} (attempt 0, gate bypassed) for genuine and impostor attempts. Right: release--security frontier over the message length \textit{k}: genuine release with the gate on and impostor release with the gate bypassed. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/release_statistic_and_frontier.pdf}.}
+\end{figure}
+\textit{Design-study evidence.} Table V summarizes the design-study diagnostics that bear on the code layer. Each was run on FVC2000 and FVC2002 with a decision rule frozen before the run, and each variant was implemented in the experiment code but is not part of SCTC.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Design-study diagnostics (FVC2000 and FVC2002, triplet \{1, 2, 3\}, 400 genuine attempts; code-only impostor attempts with the gate bypassed). Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_V.json}.}
+\begin{tabularx}{\linewidth}{YYYYY}
+\toprule
+\textbf{\textbf{Diagnostic}} & \textbf{\textbf{Variant tested}} & \textbf{\textbf{Key measurement}} & \textbf{\textbf{Rule}} & \textbf{\textbf{Decision}} \\ \midrule
+Selection law & tilted law \eqref{eq31} for every enrolled bit, \ensuremath{\theta} from \eqref{eq32} & slope 0.73, Spearman 1.00 over 20 bins (117,536 bits) & slope 0.7--1.3, Spearman \ensuremath{\geq} 0.5 & supported (ranking) \\
+Descriptor-blind pairing & read at pairs found by position and direction only & impostor agreement 0.290 against 0.292 & agreement halved; release \ensuremath{\geq} \ensuremath{-}2 pp & rejected \\
+Transfer-constrained bits & keep only bits with non-positive transfer under \eqref{eq30} & impostor agreement 0.143; genuine release 0/{}400 & agreement halved; release \ensuremath{\geq} \ensuremath{-}2 pp & rejected \\
+Reading at transferred anchors & read at enrolled entry positions mapped into the probe & 337/{}3,510 code-only impostor releases & 0 & rejected \\
+Probe-only retention & byte-error model without enrolled-side regressors & \ensuremath{-}2.5 pp [\ensuremath{-}4.0, \ensuremath{-}1.0] & \ensuremath{\geq} \ensuremath{-}1 pp & rejected \\
+Overlap-mixture release law & mixture of coverage scenarios in \eqref{eq20} & ECE 0.068 to 0.062 & halved & not adopted \\
+Persistence block & 48 instead of 80 descriptor components & \ensuremath{-}0.75 pp [\ensuremath{-}2.5, +1.0]; EER +0.12 pp & \ensuremath{\geq} \ensuremath{-}1 pp; \ensuremath{\leq} +0.5 pp & block removed \\
+Rank-transformed bits & anchors with probability-integral bits & 311/{}3,510 code-only impostor releases & 0 & rejected \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The tilted law ranks bits correctly on fingerprints: binned predictions and measurements are perfectly rank-correlated, and the measured agreement rises with the predicted transfer (Fig. 11, left). Quantitatively it underpredicts by about 0.05 (mean prediction 0.639 against 0.688), its bit-level rank correlation is only 0.32, and bits predicted to be anti-selected still agree more often than chance. We therefore claim Theorems 3--5 as exact and Theorem 6 as an approximation that orders bits but does not calibrate them. This diagnostic was run with the 80-component descriptor, for which \textit{Q} = diag(0.75\ensuremath{\cdot}\textit{I}\ensuremath{{}_{4 8}}, 0.25\ensuremath{\cdot}\textit{I}\ensuremath{{}_{3 2}}).
+
+The rejected variants locate the source of impostor agreement. Pairing by position alone coincided with the matcher's pairing for 94.5\% of impostor reads and left agreement unchanged, so per-entry descriptor selection is not the main source. Removing the bits with positive predicted transfer halved impostor agreement but removed the bits that are stable for genuine users, as Corollary 3 predicts. Reading at pose-transferred anchors without any per-entry selection still gave impostor agreement of 0.20--0.24, and a rank transform that makes sign and confidence independent under the population law left a steep dependence on probe confidence: by quintile of confidence, impostor agreement was 0.036, 0.071, 0.124, 0.229 and 0.557 (Fig. 11, middle). Across all reading rules, impostor symbol agreement at aligned locations stays near 0.2--0.3 (Fig. 11, right). We call this the \textit{collision floor}. Different fingers aligned by a rigid pose share local ridge-flow structure, and confident reads are where that structure is most similar. On these data the code layer of a minutia key-binding scheme is therefore not a barrier without the similarity gate, and SCTC keeps the gate as its security mechanism.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/design_selection_and_collision.pdf}
+\caption{Design study (FVC2000 and FVC2002). Left: impostor bit agreement predicted by the tilted law \eqref{eq31} against measured, in 20 equal-count bins. Middle: impostor symbol agreement by quintile of probe confidence at transferred anchors. Right: impostor symbol agreement under four reading rules. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/design_selection_and_collision.pdf}.}
+\end{figure}
+\subsection*{I. Safety Gates, Record and Runtime}
+All safety gates pass. Two of 480 records failed to enroll (S1: 0.42\%), both for finger 110 of FVC2000 DB1. Every one of the 478 records is 44,181 bytes long, its header holds only the fields of Section VII-F, and no enrolled symbol occurs outside the ciphertext (S2). No database entered its own calibration (S3).
+
+On one AMD64 workstation (Windows 11, Python 3.12, NumPy 2.3, cryptography 49.0, reedsolo 1.7), one matcher comparison took 69.6 ms at the median (95th percentile 171.8 ms). Symbol reading and GMD decoding took 5.3 ms at the median (95th percentile 356.8 ms; Fig. 12), and the coding stage of enrollment (key derivation, bit selection, allocation, code offset and sealing) took 888 ms at the median. Minutia extraction and the view envelopes were not timed separately, so we report no end-to-end latency.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/runtime.pdf}
+\caption{Distribution of the time for symbol reading and GMD decoding per attempt. Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/runtime.pdf}.}
+\end{figure}
+\subsection*{J. Official Evaluation on FVC-onGoing FV-STD-1.0}
+The verification route was also submitted to the FVC-onGoing benchmark area \cite{r41} as two Win32 console programs, enroll.exe and match.exe, and evaluated by the organizers on FV-STD-1.0. This benchmark contains operational-condition images from high-quality optical scanners at 500 dpi and defines 27,720 genuine and 87,990 impostor comparisons; its images are held by the organizers and were never available to us. The programs are a C implementation of the verification route of Sections III-B and IV that runs the same MINDTCT binary. On the 960 Set B images they produce the same minutiae as the Python implementation, and on the 37,920 dense-protocol comparisons of Section VIII-G they give the same scores except for 29 comparisons in which two intermediate quantities tie to within the last floating-point digit; every per-database EER is unchanged.
+
+Table VI lists the indicators reported by the organizers. The EER is 4.159\%; the macro EER on the Set B proxies was 6.37\% (Section IX-G), although the two are not directly comparable. The number of comparisons makes the tail operating points estimable: the FNMR is 5.9\% at FMR \ensuremath{\leq} 1\%, 7.8\% at FMR \ensuremath{\leq} 0.1\%, 10.0\% at FMR \ensuremath{\leq} 0.01\% and 10.9\% at zero false matches, so it grows by about four points while the FMR falls a hundredfold from 1\% to 0.01\% (Fig. 13, middle). No image was rejected at enrollment and no comparison failed. ZeroFNMR is 100\% because the lowest genuine scores are zero, as happens when no pose hypothesis yields four correspondences, so only the threshold zero accepts every genuine comparison.
+
+Enrollment took 41 ms and matching 80 ms on average (83 ms for genuine and 79 ms for impostor comparisons), far within the limits of 5 s and 3 s; templates averaged 24.4 KB (maximum 33.2 KB), and the programs allocated at most 3.1 MB for enrollment and 1.8 MB for matching. These figures were measured on the organizers' hardware and are not comparable with the timings of Section IX-I.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Official FVC-onGoing FV-STD-1.0 indicators of the SCTC verification route (27,720 genuine and 87,990 impostor comparisons), as reported by the organizers. Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_VI.json}.}
+\begin{tabularx}{\linewidth}{YY}
+\toprule
+\textbf{\textbf{Indicator}} & \textbf{\textbf{FV-STD-1.0}} \\ \midrule
+EER & 4.159\% (4.158\%--4.159\%) \\
+FMR100 & 5.909\% \\
+FMR1000 & 7.839\% \\
+FMR10000 & 9.993\% \\
+ZeroFMR & 10.891\% \\
+ZeroFNMR & 100.000\% \\
+REJ\_ENROLL / REJ\_NGRA / REJ\_NIRA & 0\% / 0\% / 0\% \\
+Average enrollment time & 41 ms \\
+Average matching time: all / genuine / impostor & 80 ms / 83 ms / 79 ms \\
+Average / maximum template size & 24.4 KB / 33.2 KB \\
+Maximum memory: enrollment / matching & 3.1 MB / 1.8 MB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fvc_std_official.png}
+\caption{FVC-onGoing FV-STD-1.0 results as reported by the organizers: impostor and genuine score distributions (left), DET curve with the FMR10000, FMR1000, FMR100 and EER operating points (middle), and FMR and FNMR against the threshold (right). Figure file: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/paper/figures/fvc_std_official.png}.}
+\end{figure}
+\section*{X. Discussion}
+\addcontentsline{toc}{section}{X. Discussion}
+\subsection*{A. Where the Repeatability Comes From}
+The ablations attribute the repeatability of SCTC to its coding layer and its reference, not to its descriptor. Lemma 1 explains why. Once the release condition is \textit{S} \ensuremath{\geq} \textit{k} with \textit{k} fixed, every reproducible entry adds evidence, and the code may grow with the reference instead of discarding symbols to meet a fixed length. Genuine attempts reach a median \textit{S} of 55 against a threshold of 16, so most failures of a gate-passing genuine probe are failures of coverage or of correlated errors rather than of insufficient code length. Retention and the GMD schedule turn the byte-error model into additional margin, and single observations add entries that tracks alone would miss (7.7 pp). By contrast, RCH smoothing leaves release unchanged (+0.2 pp). Its value lies in the exact, analysable expectation it provides, which a sampled smoothing cannot, rather than in a measurable system gain at this operating point.
+
+\subsection*{B. The Cost and the Value of Binding}
+The stored-key design B0 released the key 3.1 pp more often on FVC2004 and 5.5 pp more often over all databases; the difference is exactly the gate-passing genuine attempts that SCTC failed to decode (25 and 132). Binding does not protect against a key holder (A3), who can open the record and decode the secret from the sealed reference itself. What binding buys is a second layer behind the gate. If the gate decision were bypassed, B0 would release its key to every impostor, whereas the SCTC code layer released keys for 2.25\% of impostor attempts at \textit{k} = 16 and for none at \textit{k} = 48 (Fig. 10). The frontier makes this trade explicit: a deployment that wants the code layer to stop zero-effort impostors on its own can choose a larger \textit{k} and pay for it in genuine release.
+
+\subsection*{C. The Limits of a Minutia Code Layer}
+Theorems 3--5 and the collision floor of Section IX-H show that the code layer of a minutia key-binding scheme cannot be analysed as if impostor symbols were independent and uniform. Symbols read at aligned locations agree for impostors about sixty times more often than uniform bytes (22.7\% against 0.4\%). Confidence-based retention raises that agreement further, even though it never sees the enrolled value, and impostor releases cluster on similar finger pairs. The mechanism is not specific to SCTC: it concerns any construction that reads helper-bound symbols at locations chosen by a similarity search, such as hybrid vault and commitment schemes \cite{r21}, although we measured it only for the configurations studied here. B2 reads the same symbols at the same locations; its smaller gate-bypassed release (15 of 21,510) reflects its fixed length of 48 symbols, the frontier of Fig. 10 in another form, at the price of 18.6 pp of genuine release. We therefore recommend that such schemes report their gate-bypassed release and the release--security frontier over the message length, as we do here, rather than a decoding radius under an independence model. The gate-free variants we tested failed this test without exception (Table V).
+
+\subsection*{D. Limitations}
+\begin{itemize}
+\item \textbf{Size.} Each database has ten fingers. Intervals are therefore wide, tail operating points such as FMR1000 are not estimable, and zero impostor releases among 21,510 attempts bound the gated impostor rate only to 0.014\%.
+\item \textbf{Proxy protocol.} The Set B experiments follow FVC conventions but are proxy evaluations. Only the verification route was evaluated officially (FV-STD-1.0, Section IX-J); the protected key-release route has no official benchmark, and FV-HARD-1.0 was not evaluated.
+\item \textbf{Security scope.} No protection is claimed against the application-key holder. Irreversibility and unlinkability are provided by the encryption of the record (Section VII-F) rather than by the biometric representation; against a record holder they rest on the security of AES-GCM and the constant record length, and we did not evaluate them with the framework of \cite{r38}.
+\item \textbf{Calibration.} The predicted release probability \eqref{eq20} is over-confident (ECE 0.059) because it assumes conditionally independent symbol errors.
+\item \textbf{Extractor and runtime.} All results use one minutia extractor (MINDTCT). The cost of the view envelopes, which enrollment and recovery both compute, was not measured separately.
+\end{itemize}
+\section*{XI. Conclusion}
+\addcontentsline{toc}{section}{XI. Conclusion}
+SCTC binds a random key to three impressions of a fingerprint and releases it from one probe in 83.8\% of genuine attempts on the FVC2004 evaluation edition and in 83.1\% over twelve FVC Set B databases, 21.9 and 18.6 pp more often than the strongest conventional coded baseline. No gated impostor attempt released a key, and the macro EER of its matcher is lower than that of BOZORTH3 on the same images. On the official FVC-onGoing FV-STD-1.0 benchmark the matcher reached an EER of 4.16\% and an FMR1000 of 7.84\% with no rejections. The gain comes from a ternary release calculus in which the code length drops out of the release condition, so that the code grows with the reference, symbols are retained only when their predicted error is at most one half, and decoding retries along the reliability order. The same analysis that motivates the code also shows its limit: symbols read at matcher-selected locations agree for impostors far above chance, and on these data the code layer alone is not a security barrier. A stored-key design behind the same gate remains 3.1--5.5 pp more repeatable. Closing that gap without weakening the gate, and confirming the results on untouched data, are the next steps.
+
+\section*{Appendix A. Proofs of Theorem 1 and Proposition 2}
+\addcontentsline{toc}{section}{Appendix A. Proofs of Theorem 1 and Proposition 2}
+\textit{Theorem 1.} By total expectation over (\textit{A}, \textit{D}\ensuremath{{}_{j}}), E[\textit{I}\ensuremath{{}_{i j}}\ensuremath{\phi}] = |\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}|\ensuremath{{}^{- 2}} \ensuremath{\Sigma}\textit{\textsubscript{a}}\textsubscript{,}\textit{\textsubscript{t}} E[\textit{I}\ensuremath{{}_{i j}}\ensuremath{\phi} | \textit{A} = \textit{a}, \textit{D}\ensuremath{{}_{j}} = \textit{t}]. Given \textit{a} and \textit{t}, \textbf{Z}\ensuremath{{}_{i j}} = \textbf{u}\ensuremath{{}_{i j}} + \textit{t} \ensuremath{-} \textit{a} is fixed, so \ensuremath{\phi} is fixed and factors out of the conditional expectation. The indicator \textit{I}\ensuremath{{}_{i j}} equals one if and only if \textit{d}\textit{\textsuperscript{a}}\textit{\textsubscript{jt}} \ensuremath{\leq} \textit{R} and the number of predecessors \textit{N}\ensuremath{{}_{j}} = \ensuremath{\Sigma}\ensuremath{{}_{\ell}} \ensuremath{\xi}\ensuremath{{}_{\ell}} is at most \textit{k} \ensuremath{-} 1, where \ensuremath{\xi}\ensuremath{{}_{\ell}} indicates that neighbour \ensuremath{\ell}, in its random state \textit{D}\ensuremath{{}_{\ell}}, precedes the target in the lexicographic order of \eqref{eq6}.
+
+Given (\textit{a}, \textit{t}), each \ensuremath{\xi}\ensuremath{{}_{\ell}} depends only on the independent draw \textit{D}\ensuremath{{}_{\ell}}. The \ensuremath{\xi}\ensuremath{{}_{\ell}} are therefore independent Bernoulli variables with the parameters \textit{p}\ensuremath{{}_{\ell}}(\textit{a}, \textit{j}, \textit{t}) of \eqref{eq6}, and \textit{N}\ensuremath{{}_{j}} has the probability generating function \ensuremath{\Pi}\ensuremath{{}_{\ell}}(1 \ensuremath{-} \textit{p}\ensuremath{{}_{\ell}} + \textit{p}\ensuremath{{}_{\ell}}\textit{z}). The probability Pr[\textit{N}\ensuremath{{}_{j}} \ensuremath{\leq} \textit{k} \ensuremath{-} 1] is the sum of its first \textit{k} coefficients. Coefficient \textit{r} after multiplying by one factor depends only on coefficients \textit{r} and \textit{r} \ensuremath{-} 1 before it, so the truncated recursion \eqref{eq8} is exact \cite{r10}. This proves \eqref{eq7}.
+
+For the cost, each of the |\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}| anchor states, \textit{v} targets and |\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}| target states requires \textit{O}(\textit{v}|\ensuremath{\mathcal{B}}\ensuremath{{}_{s}}|) comparisons for \eqref{eq6} and \textit{O}(\textit{vk}) updates for \eqref{eq8}. For the support bound, \ensuremath{\|}\textbf{u}\ensuremath{{}_{i j}} + \textit{t} \ensuremath{-} \textit{a}\ensuremath{\|} \ensuremath{\geq} \ensuremath{\|}\textbf{u}\ensuremath{{}_{i j}}\ensuremath{\|} \ensuremath{-} 2\textit{s}. A neighbour beyond \textit{R} + 2\textit{s} is therefore outside the radius in every state, so it is never supported, and it never precedes a supported target, which lies within \textit{R}. \ensuremath{\blacksquare}
+
+\textit{Proposition 2.} By Proposition 1, \textbf{M}\ensuremath{{}_{i}} is the finite mixture \ensuremath{\Sigma}\textsubscript{\ensuremath{\omega}} Pr[\ensuremath{\omega}] \textbf{M}\ensuremath{{}_{i}}\textsuperscript{hard}(\textbf{x}\ensuremath{{}_{i}} + \ensuremath{\omega}). Moving neighbour \textit{j} along a path, each mixture component is piecewise continuous, and it is discontinuous exactly where its displaced configuration crosses an event set.
+
+\begin{itemize}
+\item \textit{Radius events.} The condition \ensuremath{\|}\textbf{u}\ensuremath{{}_{i j}} + \ensuremath{\delta}\ensuremath{\|} = \textit{R} involves \ensuremath{\omega} only through \ensuremath{\delta} = \textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A}. At such a point only the components with that \ensuremath{\delta} jump, and in each of them only \textit{j} leaves or enters the support, because a neighbour at distance \textit{R} precedes no supported neighbour; the jump is therefore at most \textit{w}\ensuremath{{}_{i j}}\ensuremath{\Phi}(\textit{R}). Summing over components gives \ensuremath{\|}\ensuremath{\Delta}\textbf{M}\ensuremath{{}_{i}}\ensuremath{\|} \ensuremath{\leq} Pr[\textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A} = \ensuremath{\delta}] \textit{w}\ensuremath{{}_{i j}}\ensuremath{\Phi}(\textit{R}).
+\item \textit{Rank events.} The condition \ensuremath{\|}\textbf{u}\ensuremath{{}_{i j}} + \ensuremath{\delta}\ensuremath{{}_{j}}\ensuremath{\|} = \ensuremath{\|}\textbf{u}\ensuremath{{}_{i \ell}} + \ensuremath{\delta}\ensuremath{{}_{\ell}}\ensuremath{\|} involves \ensuremath{\omega} only through (\ensuremath{\delta}\ensuremath{{}_{j}}, \ensuremath{\delta}\ensuremath{{}_{\ell}}). A swap at the top-\textit{k} boundary exchanges \textit{j} and \ensuremath{\ell} and leaves every other neighbour unaffected, because their counts of predecessors among \{\textit{j}, \ensuremath{\ell}\} do not change. Hence \ensuremath{\|}\ensuremath{\Delta}\textbf{M}\ensuremath{{}_{i}}\ensuremath{\|} \ensuremath{\leq} Pr[\textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A} = \ensuremath{\delta}\ensuremath{{}_{j}}, \textit{D}\ensuremath{{}_{\ell}} \ensuremath{-} \textit{A} = \ensuremath{\delta}\ensuremath{{}_{\ell}}](\textit{w}\ensuremath{{}_{i j}} + \textit{w}\ensuremath{{}_{i \ell}})\ensuremath{\Phi}(\ensuremath{\rho}).
+\item \textit{Constants for the five-atom law.} Pr[\textit{D} \ensuremath{-} \textit{A} = \ensuremath{\delta}] = |\{(\textit{a}, \textit{t}): \textit{t} \ensuremath{-} \textit{a} = \ensuremath{\delta}\}|/25. This is largest for \ensuremath{\delta} = 0, which has five representations, so \ensuremath{\kappa}\textsubscript{rad} = 1/{}5. Likewise, Pr[\textit{D}\ensuremath{{}_{j}} \ensuremath{-} \textit{A} = \ensuremath{\delta}\ensuremath{{}_{j}}, \textit{D}\ensuremath{{}_{\ell}} \ensuremath{-} \textit{A} = \ensuremath{\delta}\ensuremath{{}_{\ell}}] = |\{\textit{a}: \textit{a} + \ensuremath{\delta}\ensuremath{{}_{j}} \ensuremath{\in} \ensuremath{\mathcal{B}}\ensuremath{{}_{s}}, \textit{a} + \ensuremath{\delta}\ensuremath{{}_{\ell}} \ensuremath{\in} \ensuremath{\mathcal{B}}\ensuremath{{}_{s}}\}|/125 \ensuremath{\leq} 5/{}125, so \ensuremath{\kappa}\textsubscript{rank} = 1/{}25.
+\item \textit{Totals.} The probabilities Pr[\ensuremath{\delta}] sum to at most one, so the jumps that replace one hard jump sum to at most that jump. The difference set \ensuremath{\mathcal{B}}\ensuremath{{}_{s}} \ensuremath{-} \ensuremath{\mathcal{B}}\ensuremath{{}_{s}} has 13 elements, which bounds the number of radius jumps by 13 and the number of rank jumps by 13\ensuremath{{}^{2}} = 169.
+\item \textit{Normalization.} For \textbf{M} \ensuremath{\neq} 0, \ensuremath{\|}\textbf{M}/\ensuremath{\|}\textbf{M}\ensuremath{\|} \ensuremath{-} \textbf{M}\ensuremath{'}/\ensuremath{\|}\textbf{M}\ensuremath{'}\ensuremath{\|}\ensuremath{\|} \ensuremath{\leq} \ensuremath{\|}\textbf{M} \ensuremath{-} \textbf{M}\ensuremath{'}\ensuremath{\|}/\ensuremath{\|}\textbf{M}\ensuremath{\|} + |\ensuremath{\|}\textbf{M}\ensuremath{'}\ensuremath{\|} \ensuremath{-} \ensuremath{\|}\textbf{M}\ensuremath{\|}|/\ensuremath{\|}\textbf{M}\ensuremath{\|} \ensuremath{\leq} 2\ensuremath{\|}\textbf{M} \ensuremath{-} \textbf{M}\ensuremath{'}\ensuremath{\|}/\ensuremath{\|}\textbf{M}\ensuremath{\|}. If \textbf{M}\ensuremath{'} = 0, then \ensuremath{\mathcal{N}}(\textbf{M}\ensuremath{'}) = 0 and the bound reads 1 \ensuremath{\leq} 2. This proves \eqref{eq10}. \ensuremath{\blacksquare}
+\end{itemize}
+\section*{Appendix B. Proofs of Propositions 4 and 5}
+\addcontentsline{toc}{section}{Appendix B. Proofs of Propositions 4 and 5}
+\textit{Proposition 4.} With \ensuremath{\varepsilon}\ensuremath{{}_{p}} = 0, every \textit{Y}\ensuremath{{}_{p}} \ensuremath{\geq} 0, so adding a symbol can only increase \textit{S} pointwise and cannot decrease Pr[\textit{S} \ensuremath{\geq} \textit{k}].
+
+For the exchange, fix entries \textit{s} and \textit{t} with \ensuremath{\pi}\ensuremath{{}_{s}} \textgreater{} \ensuremath{\pi}\ensuremath{{}_{t}} and \textit{b}\ensuremath{{}_{s}} \textless{} \textit{b}\ensuremath{{}_{t}}. Let \textit{X}(\textit{b}) \textasciitilde{} Binomial(\textit{b}, 1 \ensuremath{-} \textit{a}) be the number of non-erased symbols of a surviving entry with \textit{b} symbols. Conditional on the other entries, the pair contributes 0 if neither entry survives and \textit{X}(\textit{b}\ensuremath{{}_{s}}) + \textit{X}(\textit{b}\ensuremath{{}_{t}}) if both survive, and the exchange changes neither term. If exactly one survives, the pair contributes \textit{X}(\textit{b}\ensuremath{{}_{s}}) with probability \ensuremath{\pi}\ensuremath{{}_{s}}(1 \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{t}}) and \textit{X}(\textit{b}\ensuremath{{}_{t}}) with probability \ensuremath{\pi}\ensuremath{{}_{t}}(1 \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{s}}); the exchange reverses the roles. Because \ensuremath{\pi}\ensuremath{{}_{s}}(1 \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{t}}) \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{t}}(1 \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{s}}) = \ensuremath{\pi}\ensuremath{{}_{s}} \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{t}} \textgreater{} 0, the exchange moves probability mass \ensuremath{\pi}\ensuremath{{}_{s}} \ensuremath{-} \ensuremath{\pi}\ensuremath{{}_{t}} from the law of \textit{X}(\textit{b}\ensuremath{{}_{s}}) to that of \textit{X}(\textit{b}\ensuremath{{}_{t}}).
+
+Since \textit{X}(\textit{b}\ensuremath{{}_{t}}) first-order stochastically dominates \textit{X}(\textit{b}\ensuremath{{}_{s}}) \cite{r60}, the pair's contribution after the exchange dominates its contribution before. Dominance is preserved under convolution with the independent remainder, so \textit{P}\textsubscript{rel} does not decrease. Repeated exchanges sort the allocation non-increasingly in \ensuremath{\pi}. With \ensuremath{\varepsilon}\ensuremath{{}_{p}} \textgreater{} 0, adding a symbol to an entry changes its sum by \ensuremath{\xi} \ensuremath{\in} \{\ensuremath{-}1, 0, +1\}, dominance fails, and the argument does not apply. \ensuremath{\blacksquare}
+
+\textit{Proposition 5.} Let \textit{Y}\ensuremath{{}_{p}} take the values +1, 0 and \ensuremath{-}1 with probabilities \ensuremath{\rho}\ensuremath{{}_{p}}, 1 \ensuremath{-} \ensuremath{\rho}\ensuremath{{}_{p}} \ensuremath{-} \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} and \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}}, independently of \textit{S}. Then Pr[\textit{S} + \textit{Y}\ensuremath{{}_{p}} \ensuremath{\geq} \textit{k}] = \ensuremath{\rho}\ensuremath{{}_{p}} Pr[\textit{S} \ensuremath{\geq} \textit{k} \ensuremath{-} 1] + (1 \ensuremath{-} \ensuremath{\rho}\ensuremath{{}_{p}} \ensuremath{-} \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}}) Pr[\textit{S} \ensuremath{\geq} \textit{k}] + \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} Pr[\textit{S} \ensuremath{\geq} \textit{k} + 1]. Subtracting Pr[\textit{S} \ensuremath{\geq} \textit{k}] gives \ensuremath{\rho}\ensuremath{{}_{p}} Pr[\textit{S} = \textit{k} \ensuremath{-} 1] \ensuremath{-} \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} Pr[\textit{S} = \textit{k}], which is \eqref{eq21}. E[\textit{Y}\ensuremath{{}_{p}}] = \ensuremath{\rho}\ensuremath{{}_{p}} \ensuremath{-} \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} holds by linearity, without the independence assumption. For a read symbol, setting the difference \eqref{eq21} non-negative with \ensuremath{\rho}\ensuremath{{}_{p}} = 1 \ensuremath{-} \ensuremath{\varepsilon}\ensuremath{{}_{p}} and \ensuremath{\bar{\varepsilon}}\ensuremath{{}_{p}} = \ensuremath{\varepsilon}\ensuremath{{}_{p}} gives the probability threshold stated after \eqref{eq21}. \ensuremath{\blacksquare}
+
+\section*{Appendix C. Proofs of Theorems 3, 4 and 5}
+\addcontentsline{toc}{section}{Appendix C. Proofs of Theorems 3, 4 and 5}
+\textit{Theorem 3.} Condition on the distances (\textit{D}\ensuremath{{}_{1}}, \ldots{}, \textit{D}\textit{\textsubscript{M}}) and on the auxiliary randomness of the rule. The candidates are independent, so given all distances each \textbf{G}\ensuremath{{}_{\ell}} has the law of \textbf{G} given \textit{D}\textbf{\textsubscript{f}}(\textbf{G}) = \textit{D}\ensuremath{{}_{\ell}}, independently of the others. \textit{L} is fixed by the conditioning, hence Pr[\textbf{G}\textit{\textsubscript{L}} \ensuremath{\in} \textit{E} | distances, randomness] = \textit{g}\textit{\textsubscript{E}}(\textit{D}\textit{\textsubscript{L}}). Taking the conditional expectation given \textit{D}\textit{\textsubscript{L}} = \textit{t} gives the first identity of \eqref{eq25}, and taking the full expectation gives the second \cite{r36}. \ensuremath{\blacksquare}
+
+\textit{Theorem 4.} The event \{\textbf{G}\textit{\textsubscript{L}} \ensuremath{\in} \textit{E}\} is contained in the union of the events \{\textbf{G}\ensuremath{{}_{\ell}} \ensuremath{\in} \textit{E}\}, whose probability is 1 \ensuremath{-} (1 \ensuremath{-} \textit{p})\textit{\textsuperscript{M}} for independent candidates. Bernoulli's inequality gives 1 \ensuremath{-} (1 \ensuremath{-} \textit{p})\textit{\textsuperscript{M}} \ensuremath{\leq} \textit{Mp}. \ensuremath{\blacksquare}
+
+\textit{Theorem 5.} First, the centred bit satisfies \textit{u}\textbf{\textsubscript{f}} \ensuremath{\geq} \ensuremath{\tfrac{1}{2}}. The event \ensuremath{\|}\textbf{G} \ensuremath{-} \textbf{f}\ensuremath{\|} \textless{} \textit{m}(\textbf{f}) implies \textit{B}(\textbf{G}) = \textit{B}(\textbf{f}), whose probability is exactly \ensuremath{\tfrac{1}{2}} for a centred bit. Hence 1 \ensuremath{-} \textit{u}\textbf{\textsubscript{f}} \ensuremath{\leq} \ensuremath{\tfrac{1}{2}}.
+
+Write \textit{R}\ensuremath{{}_{\ell}} = \ensuremath{\|}\textbf{G}\ensuremath{{}_{\ell}} \ensuremath{-} \textbf{f}\ensuremath{\|} for independent copies of \textit{R} = \ensuremath{\|}\textbf{G} \ensuremath{-} \textbf{f}\ensuremath{\|}, and \textit{R}\textsuperscript{\ensuremath{\ast}} = min\ensuremath{{}_{\ell}} \textit{R}\ensuremath{{}_{\ell}}; the minimizer is unique almost surely. Nearest-candidate selection is \textit{D}-measurable with \textit{Q} = \textit{I}, so by Theorem 3 Pr[\textit{B}(\textbf{G}\textsuperscript{\ensuremath{\ast}}) = \textit{B}(\textbf{f}) | \textbf{f}] = E[\textit{h}\textbf{\textsubscript{f}}(\textit{R}\textsuperscript{\ensuremath{\ast}})]. Let \textit{c} = \textit{m}(\textbf{f}). Since \textit{h}\textbf{\textsubscript{f}} = 1 on [0, \textit{c}),
+
+E[\textit{h}\textbf{\textsubscript{f}}(\textit{R}\textsuperscript{\ensuremath{\ast}})] = Pr[\textit{R}\textsuperscript{\ensuremath{\ast}} \textless{} \textit{c}] + Pr[\textit{R}\textsuperscript{\ensuremath{\ast}} \ensuremath{\geq} \textit{c}] \ensuremath{\cdot} E[\textit{h}\textbf{\textsubscript{f}}(\textit{R}\textsuperscript{\ensuremath{\ast}}) | \textit{R}\textsuperscript{\ensuremath{\ast}} \ensuremath{\geq} \textit{c}].
+
+For \textit{t} \ensuremath{\geq} \textit{c}, Pr[\textit{R}\textsuperscript{\ensuremath{\ast}} \textgreater{} \textit{t} | \textit{R}\textsuperscript{\ensuremath{\ast}} \ensuremath{\geq} \textit{c}] = (Pr[\textit{R} \textgreater{} \textit{t}]/Pr[\textit{R} \ensuremath{\geq} \textit{c}])\textit{\textsuperscript{M}} \ensuremath{\leq} Pr[\textit{R} \textgreater{} \textit{t} | \textit{R} \ensuremath{\geq} \textit{c}]. The conditional law of \textit{R}\textsuperscript{\ensuremath{\ast}} given \textit{R}\textsuperscript{\ensuremath{\ast}} \ensuremath{\geq} \textit{c} is therefore stochastically smaller than that of \textit{R} given \textit{R} \ensuremath{\geq} \textit{c} \cite{r60}. Because \textit{h}\textbf{\textsubscript{f}} is non-increasing (Assumption A), E[\textit{h}\textbf{\textsubscript{f}}(\textit{R}\textsuperscript{\ensuremath{\ast}}) | \textit{R}\textsuperscript{\ensuremath{\ast}} \ensuremath{\geq} \textit{c}] \ensuremath{\geq} E[\textit{h}\textbf{\textsubscript{f}}(\textit{R}) | \textit{R} \ensuremath{\geq} \textit{c}].
+
+Centring gives E[\textit{h}\textbf{\textsubscript{f}}(\textit{R})] = \ensuremath{\tfrac{1}{2}}. Hence E[\textit{h}\textbf{\textsubscript{f}}(\textit{R}) | \textit{R} \ensuremath{\geq} \textit{c}] = (\ensuremath{\tfrac{1}{2}} \ensuremath{-} (1 \ensuremath{-} \textit{u}\textbf{\textsubscript{f}}))/\textit{u}\textbf{\textsubscript{f}} = (\textit{u}\textbf{\textsubscript{f}} \ensuremath{-} \ensuremath{\tfrac{1}{2}})/\textit{u}\textbf{\textsubscript{f}}, which is non-negative by the first step. With Pr[\textit{R}\textsuperscript{\ensuremath{\ast}} \ensuremath{\geq} \textit{c}] = \textit{u}\textbf{\textsubscript{f}}\textit{\textsuperscript{M}},
+
+Pr[agree | \textbf{f}] \ensuremath{\geq} 1 \ensuremath{-} \textit{u}\textbf{\textsubscript{f}}\textit{\textsuperscript{M}} + \textit{u}\textbf{\textsubscript{f}}\textit{\textsuperscript{M}}\textsuperscript{\ensuremath{-}1}(\textit{u}\textbf{\textsubscript{f}} \ensuremath{-} \ensuremath{\tfrac{1}{2}}) = 1 \ensuremath{-} \ensuremath{\tfrac{1}{2}}\textit{u}\textbf{\textsubscript{f}}\textit{\textsuperscript{M}}\textsuperscript{\ensuremath{-}1}.
+
+The bound is non-increasing in \textit{u}\textbf{\textsubscript{f}}, and \textit{u}\textbf{\textsubscript{f}}\textit{\textsuperscript{M}}\textsuperscript{\ensuremath{-}1} is non-increasing in \textit{M}. Since \textit{u}\textbf{\textsubscript{f}} is non-increasing in the margin, the bound is non-decreasing in \textit{M} and in the margin. \ensuremath{\blacksquare}
+
+\section*{Appendix D. Correspondence Between Equations and Implementation}
+\addcontentsline{toc}{section}{Appendix D. Correspondence Between Equations and Implementation}
+Table VII maps every implemented equation to the function that computes it. Equations \eqref{eq9}, \eqref{eq10}, \eqref{eq21}, \eqref{eq24}, \eqref{eq27}--\eqref{eq29} and Corollaries 1--3 are analytical statements about the implemented quantities; they are not computed by SCTC.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Equations and their implementation (paths relative to the source archive). Data: \url{https://github.com/aryanbarapatre/sctc/blob/v1.0.0/results/paper/table_VII.json}.}
+\begin{tabularx}{\linewidth}{YYY}
+\toprule
+\textbf{\textbf{Equations}} & \textbf{\textbf{Quantity}} & \textbf{\textbf{Implementation}} \\ \midrule
+\eqref{eq1}--\eqref{eq5} & local frame, displacement law, channels, RCH descriptor & sctc/descriptor/rch.py: atoms, channels, minutia\_moments \\
+\eqref{eq6}--\eqref{eq8} & predecessor probabilities and exact recursion & sctc/descriptor/rch.py: rank\_feature\_expectation \\
+\eqref{eq11}--\eqref{eq12} & descriptor distance, pose proposals and support & sctc/matching/matcher.py: descriptor\_distances, pose\_hypotheses, edge\_pose\_proposals, select\_poses \\
+\eqref{eq13} & assignment cost and partial assignment & sctc/matching/matcher.py: cost\_matrix; sctc/\allowbreak{}matching/\allowbreak{}assignment.py: assign\_with\_unmatched \\
+\eqref{eq14} & rigid refinement & sctc/matching/matcher.py: refine\_transform \\
+\eqref{eq15}--\eqref{eq16} & local affinity and score & sctc/matching/matcher.py: local\_affinity, score\_hypothesis, edge\_score \\
+\eqref{eq17} & gate & sctc/protect.py: gate\_passed \\
+\eqref{eq18} & code offset, errors-and-erasures decoding, verifier & sctc/coding/rs.py: commit, decode \\
+\eqref{eq19}, \eqref{eq23} & release statistic and GMD decision & sctc/coding/decoding.py: decode\_gmd; experiments/evaluate.py: fast\_release \\
+\eqref{eq20} & release law & sctc/coding/release.py: release\_distribution, release\_probability \\
+\eqref{eq22} & retention rule & sctc/coding/decoding.py: probe\_symbols \\
+\eqref{eq25}--\eqref{eq26}, \eqref{eq30}--\eqref{eq32} & selection results and tilted law & sctc/coding/selection.py; experiments/\allowbreak{}theory\_\allowbreak{}checks.py \\
+\eqref{eq33}--\eqref{eq34} & union reference and track reliability & sctc/enrollment/union.py: build\_union\_reference \\
+\eqref{eq35} & survival model & sctc/logistic.py: fit\_logistic; sctc/calibration.py: fit\_model \\
+\eqref{eq36} & views and envelope & sctc/descriptor/views.py: view\_members, view\_bank, with\_envelope \\
+\eqref{eq37} & thresholds, stable bits, margins, keyed pool & sctc/coding/bits.py; sctc/keys.py: candidate\_order \\
+\eqref{eq38} & allocation & sctc/protect.py: allocate, enroll\_reference \\
+\eqref{eq39}--\eqref{eq40} & probe bits, confidence, byte-error model & sctc/coding/decoding.py: read\_symbols, byte\_features; sctc/calibration.py: fit\_model \\
+\eqref{eq41} & key derivation and verifier & sctc/keys.py: key\_material, final\_key, secret\_verifier \\
+\eqref{eq42} & sealed record & sctc/record.py: seal, unseal \\
+\eqref{eq43}--\eqref{eq44} & EER, operating points, ECE & sctc/metrics.py: fvc\_eer, operating\_points; tools/build\_notebook.py \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section*{Reproducibility and Availability}
+\addcontentsline{toc}{section}{Reproducibility and Availability}
+The source code, tests, preregistration, deviation log (no deviations), result bundles, analysis notebook and figure scripts are released under the Apache License 2.0 in the public repository \url{https://github.com/aryanbarapatre/sctc}, together with the C source of the Win32 programs evaluated in Section IX-J. Every constant of Sections III--VII is defined in \texttt{sctc/\allowbreak{}config.\allowbreak{}py}. The notebook \texttt{notebooks/\allowbreak{}\allowbreak{}SCTC\_\allowbreak{}analysis.\allowbreak{}ipynb} regenerates every reported number, table and figure from result bundles whose SHA-256 digests are verified on load. The evaluation is reproduced by \texttt{experiments/\allowbreak{}\allowbreak{}fvc\_\allowbreak{}evaluation.\allowbreak{}py} and the synthetic checks of Section IX-A by \texttt{experiments/\allowbreak{}\allowbreak{}theory\_\allowbreak{}checks.\allowbreak{}py}. The fingerprint images are the FVC2000, FVC2002 and FVC2004 Set B databases \cite{r48}, \cite{r49}, \cite{r50} and are not redistributed. The MINDTCT binary (SHA-256 3fb6447c\ldots{}6213) and the BOZORTH3 binary (SHA-256 238d06ea\ldots{}7220) are not included. All keys used in the evaluation are deterministic test keys.
+
+\input{references}
+\end{document}

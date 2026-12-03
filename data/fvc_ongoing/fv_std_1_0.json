@@ -1,0 +1,13 @@
+{
+ "source": "FVC-onGoing fingerprint verification benchmark area, benchmark FV-STD-1.0, result page of the SCTC submission (enroll.exe and match.exe built from fvc/), as reported by the organizers (Biometric System Laboratory, University of Bologna)",
+ "transcribed_by": "Aryan Barapatre",
+ "benchmark": {"name": "FV-STD-1.0", "scanner": "optical", "dpi": 500, "genuine_attempts": 27720, "impostor_attempts": 87990},
+ "accuracy_percent": {"EER": 4.159, "EER_low": 4.158, "EER_high": 4.159, "FMR100": 5.909, "FMR1000": 7.839,
+                      "FMR10000": 9.993, "ZeroFMR": 10.891, "ZeroFNMR": 100.000},
+ "failures_percent": {"REJ_ENROLL": 0, "REJ_NGRA": 0, "REJ_NIRA": 0},
+ "time_ms": {"average_enroll": 41, "average_match": 80, "average_match_genuine": 83, "average_match_impostor": 79},
+ "memory": {"average_template_kb": 24.4, "max_template_kb": 33.2, "max_enroll_memory_mb": 3.1, "max_match_memory_mb": 1.8},
+ "limits": {"enroll_seconds": 5, "match_seconds": 3},
+ "figures": {"score_distributions": "fv_std_1_0_score_distributions.png", "det_curve": "fv_std_1_0_det.png",
+             "fmr_fnmr_vs_threshold": "fv_std_1_0_fmr_fnmr.png"}
+}

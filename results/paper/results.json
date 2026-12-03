@@ -1,0 +1,323 @@
+{
+ "verification": {
+  "rch_enumeration_error": {
+   "value": 1.2181367026187218e-12,
+   "mantissa": 1.2181367026187218,
+   "exponent_abs": 12
+  },
+  "release_law_error_mantissa": {
+   "value": 7.549516567451064e-15,
+   "mantissa": 7.549516567451064,
+   "exponent_abs": 15
+  },
+  "concomitant_gap_bound": 0.006,
+  "release_law_error": 7.549516567451064e-15,
+  "concomitant_gap": 0.0054048072346502,
+  "tilted_law_error": 0.0065882574445365605,
+  "tilted_dimensions": [
+   44,
+   80
+  ],
+  "tilted_candidates": [
+   5,
+   20
+  ],
+  "decision_checked_attempts": 23900
+ },
+ "hypothesis_text": {
+  "FVC2004_releases": {
+   "B0": [
+    695,
+    800
+   ],
+   "B1": [
+    48,
+    800
+   ],
+   "B2": [
+    495,
+    800
+   ],
+   "SCTC": [
+    670,
+    800
+   ],
+   "fixed48": [
+    555,
+    800
+   ],
+   "single_hard": [
+    560,
+    800
+   ]
+  },
+  "sctc_interval_pp": [
+   81.00771858580325,
+   86.24072076920129
+  ],
+  "sign_test_p": [
+   {
+    "value": 4.176194859519056e-53,
+    "mantissa": 4.176194859519056,
+    "exponent_abs": 53
+   },
+   {
+    "value": 5.960464477539063e-08,
+    "mantissa": 5.9604644775390625,
+    "exponent_abs": 8
+   }
+  ],
+  "margin_ratio": 2.1875,
+  "FVC2000_H2_low_pp_abs": 11.753124999999994,
+  "FVC2000_H4_high_pp": 1.1360330157414802
+ },
+ "database_level": {
+  "release_share_min": 0.575,
+  "release_share_max": 0.975,
+  "gap_to_B0_pp": {
+   "FVC2000_DB1_B": 1.0,
+   "FVC2000_DB2_B": 3.0,
+   "FVC2000_DB3_B": 11.0,
+   "FVC2000_DB4_B": 14.499999999999998,
+   "FVC2002_DB1_B": 4.5,
+   "FVC2002_DB2_B": 1.0,
+   "FVC2002_DB3_B": 16.5,
+   "FVC2002_DB4_B": 2.0,
+   "FVC2004_DB1_B": 4.0,
+   "FVC2004_DB2_B": 6.5,
+   "FVC2004_DB3_B": 0.0,
+   "FVC2004_DB4_B": 2.0
+  },
+  "heatmap": {
+   "pairs": 1080,
+   "pairs_with_release": 194,
+   "releases": 483,
+   "top_share": 0.6169772256728778,
+   "top_fraction": 0.05,
+   "pairs_at_least_10": 6,
+   "attempts_per_pair": 20,
+   "triplets": 4,
+   "probes": 5
+  }
+ },
+ "ablations": {
+  "fixed48": {
+   "difference_pp": -12.375000000000004,
+   "low_pp": -14.458333333333334,
+   "high_pp": -10.333333333333334,
+   "low_pp_abs": 14.458333333333334,
+   "high_pp_abs": 10.333333333333334,
+   "difference_pp_abs": 12.375000000000004,
+   "losses": 297
+  },
+  "single_hard": {
+   "difference_pp": -11.750000000000005,
+   "low_pp": -13.834374999999998,
+   "high_pp": -9.75,
+   "low_pp_abs": 13.834374999999998,
+   "high_pp_abs": 9.75,
+   "difference_pp_abs": 11.750000000000005,
+   "losses": 282
+  },
+  "FVC2004": {
+   "fixed48_pp": 14.375000000000004,
+   "single_hard_pp": 13.750000000000007
+  },
+  "tracks": {
+   "difference_pp": -7.666666666666666,
+   "low_pp": -11.166666666666666,
+   "high_pp": -4.5,
+   "low_pp_abs": 11.166666666666666,
+   "high_pp_abs": 4.5,
+   "difference_pp_abs": 7.666666666666666,
+   "wins": 2,
+   "losses": 48,
+   "sign_test_p": {
+    "value": 2.2666313270747196e-12,
+    "mantissa": 2.2666313270747196,
+    "exponent_abs": 12
+   }
+  },
+  "hard": {
+   "difference_pp": 0.16666666666667052,
+   "low_pp": -1.0,
+   "high_pp": 1.5,
+   "low_pp_abs": 1.0,
+   "high_pp_abs": 1.5,
+   "difference_pp_abs": 0.16666666666667052,
+   "wins": 8,
+   "losses": 7
+  }
+ },
+ "failure": {
+  "stages": {
+   "FVC2000": {
+    "accepted": 612,
+    "gate": 119,
+    "decoder": 59,
+    "enrollment": 10
+   },
+   "FVC2002": {
+    "accepted": 713,
+    "gate": 39,
+    "decoder": 48,
+    "enrollment": 0
+   },
+   "FVC2004": {
+    "accepted": 670,
+    "gate": 105,
+    "decoder": 25,
+    "enrollment": 0
+   },
+   "all": {
+    "accepted": 1995,
+    "gate": 263,
+    "decoder": 132,
+    "enrollment": 10
+   }
+  },
+  "genuine": 2400,
+  "gate_passing": 2127,
+  "released_given_gate": 0.9379407616361072,
+  "n": {
+   "min": 76,
+   "max": 255,
+   "median": 224.5,
+   "at_field_limit": 189,
+   "records": 478
+  },
+  "entries": {
+   "min": 19,
+   "max": 80,
+   "median": 57.0
+  },
+  "law_a": [
+   0.1250221985437755,
+   0.2566733466933868
+  ],
+  "law_eps": [
+   0.09336310127866856,
+   0.1418451678191938
+  ],
+  "folds": 48,
+  "calibration": {
+   "mean_predicted": 0.9970498403741912,
+   "observed": 0.9379407616361072,
+   "ece": 0.05910907873808392,
+   "bins": 8
+  }
+ },
+ "verification_accuracy": {
+  "images": 960,
+  "ghosts": 2,
+  "dense_impostor_scores": 34560,
+  "impostor_at_gate": 5,
+  "genuine_at_gate_share": 0.8086309523809524,
+  "fmr100_min": 0.014285714285714285,
+  "fmr100_max": 0.20357142857142857
+ },
+ "code_layer": {
+  "impostor_read": {
+   "share": 0.22739055035545241,
+   "reads": 818253
+  },
+  "impostor_retained": {
+   "share": 0.4395783609215072,
+   "reads": 310882
+  },
+  "genuine_read": {
+   "share": 0.7268030652725644,
+   "reads": 243502
+  },
+  "genuine_retained": {
+   "share": 0.8692900167346788,
+   "reads": 189427
+  },
+  "S_impostor": {
+   "median": -2.0,
+   "median_abs": 2.0,
+   "p99": 17.0,
+   "p999": 31.491000000001804,
+   "max": 45
+  },
+  "S_genuine_median": 55.0,
+  "frontier": {
+   "16": {
+    "impostor_bypassed": 483,
+    "genuine_gate_on": 1995
+   },
+   "24": {
+    "impostor_bypassed": 119,
+    "genuine_gate_on": 1879
+   },
+   "32": {
+    "impostor_bypassed": 33,
+    "genuine_gate_on": 1710
+   },
+   "40": {
+    "impostor_bypassed": 6,
+    "genuine_gate_on": 1561
+   },
+   "48": {
+    "impostor_bypassed": 0,
+    "genuine_gate_on": 1384
+   }
+  },
+  "uniform_byte_share": 0.00390625,
+  "ratio_to_uniform": 58.21198089099582,
+  "bypassed_share": 0.022454672245467225,
+  "genuine_cost_share_at_k48": 0.306265664160401
+ },
+ "runtime": {
+  "match_ms_median": 69.62740002200007,
+  "coding_ms_median_rounded": 888,
+  "match_ms_p95": 171.7708099866282,
+  "decode_ms_median": 5.27889997465536,
+  "decode_ms_p95": 356.80096996657073,
+  "coding_ms_median": 888.4726000251248,
+  "windows": 11,
+  "record_bytes": 44181,
+  "versions": {
+   "python": 3.12,
+   "Pillow": 12.2,
+   "cryptography": 49.0,
+   "numpy": 2.3,
+   "reedsolo": 1.7,
+   "scipy": 1.16
+  },
+  "records": 478,
+  "failed_records": 2,
+  "failed_share": 0.004166666666666667
+ },
+ "fvc_programs": {
+  "images": 960,
+  "dense_pairs": 37920,
+  "pairs_over_1e-9": 29
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "results"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/evaluation",
+    "sha256": "ce35b71ec904bbc3f31f3025b52beb939e841f38138f428ce1cb884e16f99e4b"
+   },
+   {
+    "path": "results/theory_checks.json",
+    "sha256": "49189051c214cf93ac43fd2b1fb43d3ab5172bf938adaf937ac59f3cc6cb7c3b"
+   },
+   {
+    "path": "results/fvc/parity.json",
+    "sha256": "e622ff9e69f8b29ee2185453abdd4e8c666c837530c82c518092ca5a8f65c4ce"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:41+00:00",
+  "osaudit": "0.7.0"
+ }
+}

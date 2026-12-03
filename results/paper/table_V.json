@@ -1,0 +1,113 @@
+{
+ "selection_law": {
+  "slope": 0.731918729372474,
+  "spearman_bins": 1.0,
+  "bins": 20,
+  "bits": 117536,
+  "spearman_bits": 0.3191021150174218,
+  "mean_predicted": 0.6386777925152268,
+  "mean_measured": 0.6877876637166744,
+  "rule_slope": [
+   0.7,
+   1.3
+  ],
+  "rule_spearman": 0.5,
+  "underprediction": 0.04910987120144761,
+  "q_weights": [
+   0.75,
+   0.25
+  ],
+  "q_blocks": [
+   48,
+   32
+  ]
+ },
+ "blind_pairing": {
+  "impostor_agreement": 0.28975637978483865,
+  "reference_agreement": 0.29167028507819714,
+  "coincident_share": 0.9454356392294221,
+  "release_rule_pp": 2
+ },
+ "transfer_constrained": {
+  "impostor_agreement": 0.14347433329405757,
+  "genuine_release": [
+   0,
+   400
+  ]
+ },
+ "anchors": {
+  "code_only": [
+   337,
+   3510
+  ],
+  "agreement_range": [
+   0.2386012889215085,
+   0.20314225729097224
+  ]
+ },
+ "probe_only_retention": {
+  "difference_pp": -2.500000000000002,
+  "low_pp": -4.0,
+  "high_pp": -1.0,
+  "low_pp_abs": 4.0,
+  "high_pp_abs": 1.0,
+  "difference_pp_abs": 2.500000000000002,
+  "rule_pp": 1
+ },
+ "overlap_mixture": {
+  "ece_independent": 0.0676151084210207,
+  "ece_mixture": 0.06166686287267319
+ },
+ "persistence_block": {
+  "difference_pp": -0.7499999999999951,
+  "low_pp": -2.5,
+  "high_pp": 1.0,
+  "low_pp_abs": 2.5,
+  "high_pp_abs": 1.0,
+  "difference_pp_abs": 0.7499999999999951,
+  "eer_difference_pp": 0.1227678571428581,
+  "rule_release_pp": 1,
+  "rule_eer_pp": 0.5,
+  "components": [
+   48,
+   80
+  ]
+ },
+ "rank_transformed": {
+  "code_only": [
+   311,
+   3510
+  ],
+  "quintiles": [
+   0.03568763370425034,
+   0.07076285240464344,
+   0.12369612444238072,
+   0.22887230514096185,
+   0.5566906021459014
+  ]
+ },
+ "design_genuine_attempts": 400,
+ "triplet": [
+  1,
+  2,
+  3
+ ],
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "table_V"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/design",
+    "sha256": "7f7f12457508ca0da5926fbc318c5d4a6e4fbea711e26042b4296b681131c4d1"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:39+00:00",
+  "osaudit": "0.7.0"
+ }
+}

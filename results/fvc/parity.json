@@ -1,0 +1,216 @@
+{
+ "jpeg_byte_mismatch": [],
+ "templates": {
+  "images": 960,
+  "minutiae_mismatch": [],
+  "failure_mismatch": [],
+  "descriptor_max_abs_diff": 0.0005183262828145421,
+  "c_errors": []
+ },
+ "scores": {
+  "FVC2000_DB1_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.127016302342971,
+   "pairs_over_1e-9": 4,
+   "pairs_over_1e-6": 4,
+   "correspondence_mismatch": 4,
+   "eer_c": 0.08556547619047619,
+   "eer_python": 0.08556547619047619,
+   "matcher_only_max_abs_score_diff": 5.551115123125783e-16,
+   "matcher_only_correspondence_mismatch": 0
+  },
+  "FVC2000_DB2_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.26025105910922103,
+   "pairs_over_1e-9": 3,
+   "pairs_over_1e-6": 3,
+   "correspondence_mismatch": 3,
+   "eer_c": 0.0693452380952381,
+   "eer_python": 0.0693452380952381,
+   "matcher_only_max_abs_score_diff": 6.661338147750939e-16,
+   "matcher_only_correspondence_mismatch": 0
+  },
+  "FVC2000_DB3_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.006392247492108705,
+   "pairs_over_1e-9": 13,
+   "pairs_over_1e-6": 2,
+   "correspondence_mismatch": 1,
+   "eer_c": 0.09365079365079365,
+   "eer_python": 0.09365079365079365,
+   "matcher_only_max_abs_score_diff": 0.006392275570777428,
+   "matcher_only_correspondence_mismatch": 1
+  },
+  "FVC2000_DB4_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.01988116286741548,
+   "pairs_over_1e-9": 1,
+   "pairs_over_1e-6": 1,
+   "correspondence_mismatch": 1,
+   "eer_c": 0.075,
+   "eer_python": 0.075,
+   "matcher_only_max_abs_score_diff": 0.01988116286741548,
+   "matcher_only_correspondence_mismatch": 1
+  },
+  "FVC2002_DB1_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.0167141508431482,
+   "pairs_over_1e-9": 1,
+   "pairs_over_1e-6": 1,
+   "correspondence_mismatch": 2,
+   "eer_c": 0.03204365079365079,
+   "eer_python": 0.03204365079365079,
+   "matcher_only_max_abs_score_diff": 6.661338147750939e-16,
+   "matcher_only_correspondence_mismatch": 0
+  },
+  "FVC2002_DB2_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.00605163615502835,
+   "pairs_over_1e-9": 1,
+   "pairs_over_1e-6": 1,
+   "correspondence_mismatch": 1,
+   "eer_c": 0.010565476190476191,
+   "eer_python": 0.010565476190476191,
+   "matcher_only_max_abs_score_diff": 0.00605163615502835,
+   "matcher_only_correspondence_mismatch": 1
+  },
+  "FVC2002_DB3_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.025882481173008898,
+   "pairs_over_1e-9": 1,
+   "pairs_over_1e-6": 1,
+   "correspondence_mismatch": 1,
+   "eer_c": 0.05,
+   "eer_python": 0.05,
+   "matcher_only_max_abs_score_diff": 0.025882481173008898,
+   "matcher_only_correspondence_mismatch": 1
+  },
+  "FVC2002_DB4_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.004906851256400169,
+   "pairs_over_1e-9": 1,
+   "pairs_over_1e-6": 1,
+   "correspondence_mismatch": 1,
+   "eer_c": 0.04786706349206349,
+   "eer_python": 0.04786706349206349,
+   "matcher_only_max_abs_score_diff": 0.004906851256400169,
+   "matcher_only_correspondence_mismatch": 1
+  },
+  "FVC2004_DB1_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 6.661338147750939e-16,
+   "pairs_over_1e-9": 0,
+   "pairs_over_1e-6": 0,
+   "correspondence_mismatch": 0,
+   "eer_c": 0.05704365079365079,
+   "eer_python": 0.05704365079365079,
+   "matcher_only_max_abs_score_diff": 6.661338147750939e-16,
+   "matcher_only_correspondence_mismatch": 0
+  },
+  "FVC2004_DB2_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 0.2932610616809253,
+   "pairs_over_1e-9": 4,
+   "pairs_over_1e-6": 4,
+   "correspondence_mismatch": 4,
+   "eer_c": 0.1320436507936508,
+   "eer_python": 0.1320436507936508,
+   "matcher_only_max_abs_score_diff": 4.440892098500626e-16,
+   "matcher_only_correspondence_mismatch": 0
+  },
+  "FVC2004_DB3_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 7.771561172376096e-16,
+   "pairs_over_1e-9": 0,
+   "pairs_over_1e-6": 0,
+   "correspondence_mismatch": 0,
+   "eer_c": 0.017782738095238095,
+   "eer_python": 0.017782738095238095,
+   "matcher_only_max_abs_score_diff": 7.771561172376096e-16,
+   "matcher_only_correspondence_mismatch": 0
+  },
+  "FVC2004_DB4_B": {
+   "pairs": 3160,
+   "max_abs_score_diff": 6.661338147750939e-16,
+   "pairs_over_1e-9": 0,
+   "pairs_over_1e-6": 0,
+   "correspondence_mismatch": 0,
+   "eer_c": 0.0892609126984127,
+   "eer_python": 0.0892609126984127,
+   "matcher_only_max_abs_score_diff": 6.661338147750939e-16,
+   "matcher_only_correspondence_mismatch": 0
+  }
+ },
+ "build": {
+  "compiler": "gcc (MinGW.org GCC-6.3.0-1) 6.3.0",
+  "target": "mingw32",
+  "cflags": [
+   "-std=c99",
+   "-O2",
+   "-march=pentium4",
+   "-msse2",
+   "-mfpmath=sse",
+   "-ffp-contract=off",
+   "-Wall",
+   "-Wextra",
+   "-Wno-unused-parameter",
+   "-D__USE_MINGW_ANSI_STDIO=1"
+  ],
+  "ldflags": [
+   "-static",
+   "-static-libgcc",
+   "-s",
+   "-lshell32"
+  ],
+  "sources": {
+   "enroll_main.c": "ee92258eda1072c935f88ad93607b20547406be2f8ce9a17c886ff12d6920da1",
+   "fvc_test.c": "0b49522aec4b4c25e4af79b0f0c95d61c4c67cfe0c2943d2e1d2ca13ab18eeb1",
+   "image.c": "9b62d13645627c83bc73371158e87039190b7e533d15c11d0c55f8a8a01fd43f",
+   "jpeg.c": "35d7735417c4b444bb129aa9ac37adc0aab08cc8ac4ae14cc8ce5e791add407a",
+   "lsap.c": "4a00e19cd05205291e215745caee13fb178c9e7ea41cb60d4fcb504103ef071a",
+   "match_main.c": "41415c9ac1e7e748a77fb534d6efcd2959fac016de18d45e3eddfbcd61d4ff07",
+   "matcher.c": "55e3a836afd8c5b2f83aeb793531ba316c40b2b32d585d8a9ef2d2cc56322e0d",
+   "minutiae.c": "5e4878f8b3b760cdaf8200dfa93c779ccca4f1136585d6a5f0a967444a4c5fcf",
+   "numeric.c": "a7320fea591dd3f0b46ff802690a4e19ffe19c6db2038e97c604eb040e826f63",
+   "platform_win.c": "17f3cac717ac9760ad805f67ffd797c371fa55c2553b6f956ce8104e374178f3",
+   "platform_win.h": "f2caf14275538717ec99ad6b53b4149a3fd6663d2bead7eeaeebf72e8583b858",
+   "rch.c": "bc6948d16dd6a8fcfb5c20b24dabb0e74f20e051faa434429046859bfdc72ed5",
+   "sctc_fvc.h": "a6c5e38ae316a2b18b1625f5d8016427a12faab3cdf31bae05a491d5bf32a588",
+   "sha256.c": "a3230f56aecbeb16829cb9453bb99e363f160bd6bd15e63e48a9a13853413bd3",
+   "template.c": "5a7cd69a0198eb78417c54cd9b273f48cfe38cfc06fd21ad07361cb60416c475"
+  },
+  "binaries": {
+   "enroll.exe": {
+    "sha256": "f20ec3574140d62aa155a39e72fa087288bbaf28931b2baf37f98e7bf363cd51",
+    "machine": "x86 (PE32, Win32)",
+    "bytes": 112128
+   },
+   "fvc_test.exe": {
+    "sha256": "aa20150bd3fc94b512f741d6de1ee090d7b7602b9607a1f112d90c23469f71ce",
+    "machine": "x86 (PE32, Win32)",
+    "bytes": 113152
+   },
+   "match.exe": {
+    "sha256": "db6d52aaf26ed307074b2f7e16eb949820edad4ba97da7422740822ee79a3f98",
+    "machine": "x86 (PE32, Win32)",
+    "bytes": 112128
+   },
+   "mindtct.exe": {
+    "sha256": "3fb6447c46ebace2bfd741f643fa24b616ba7bb2bc436244b97543ed05d56213",
+    "machine": "x86 (PE32, Win32)",
+    "bytes": 672498
+   }
+  }
+ },
+ "summary": {
+  "images": 960,
+  "jpeg_byte_mismatch": 0,
+  "minutiae_mismatch": 0,
+  "descriptor_max_abs_diff": 0.0005183262828145421,
+  "dense_pairs": 37920,
+  "pairs_over_1e-9": 29,
+  "matcher_only_correspondence_mismatch": 5,
+  "max_eer_difference": 0.0,
+  "note": "The C programs reproduce the Python reference up to floating-point rounding: identical JPEG bytes and minutiae for every image, descriptors equal to within 1e-12 except one minutia of one image, and similarity scores equal to within 1e-9 except for the comparisons counted in pairs_over_1e-9. Every residual difference traced arises where two quantities tie to within one unit in the last place and NumPy's BLAS-based products and sums (CPU-dependent, possibly fused multiply-add) and the sequential IEEE-754 arithmetic of the C programs order them differently (a neighbour-rank tie in the descriptor of FVC2000 DB3 105_4; a pose-support tie in the matcher). Such ties make the Python reference itself platform-dependent at this level."
+ }
+}

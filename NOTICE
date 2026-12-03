@@ -1,0 +1,25 @@
+SCTC: Survival-Calibrated Track Coding for repeatable protected fingerprint keys
+Copyright 2026 Aryan Barapatre, Ajeenkya D Y Patil School of Engineering
+(affiliated with Savitribai Phule Pune University), Pune, India
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software developed by the authors and adopts the
+following third-party methods and components, which remain the property of
+their respective owners and are separately licensed (see
+THIRD_PARTY_NOTICES.md):
+
+  * NIST Biometric Image Software (NBIS) MINDTCT minutia extractor - public
+    domain software of the U.S. National Institute of Standards and
+    Technology; not included in the source archive; included unmodified in
+    the Win32 program bundle.  NBIS contains the Independent JPEG Group's
+    software: this software is based in part on the work of the Independent
+    JPEG Group.
+  * fvc/jpeg.c implements the IJG integer forward DCT algorithm and the
+    standard Huffman tables of ITU-T T.81 Annex K; fvc/lsap.c follows the
+    structure of SciPy's rectangular_lsap (BSD-3-Clause), after D. F. Crouse
+    (2016).
+  * NumPy (BSD-3-Clause), SciPy (BSD-3-Clause), Pillow (MIT-CMU),
+    cryptography (Apache-2.0 / BSD-3-Clause), reedsolo (public domain /
+    MIT-0), and, for one ablation only, GUDHI (MIT) - installed from their
+    pinned releases; no third-party source code is included.

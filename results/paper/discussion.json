@@ -1,0 +1,44 @@
+{
+ "b0_gap_pp": [
+  3.125,
+  5.499999999999994
+ ],
+ "decoder_failures": [
+  25,
+  132
+ ],
+ "gain_over_b2_pp": [
+  21.875,
+  18.58333333333334
+ ],
+ "bypassed_share_k16": 0.022454672245467225,
+ "b2_bypassed": [
+  15,
+  21510
+ ],
+ "gated_upper_share": 0.00013926190948459878,
+ "fv_std_eer_share": 0.041589999999999995,
+ "fv_std_fmr1000_share": 0.07839,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "discussion"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/evaluation/summary.json",
+    "sha256": "2f572e4c3147b8fe439342cc26dc216a30afa84ea590c0421c6cf2b85272f4b3"
+   },
+   {
+    "path": "data/fvc_ongoing/fv_std_1_0.json",
+    "sha256": "d48a9329d38de1facaed39a5b49a87f2e496dd15b992d61182ea023413624403"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:43+00:00",
+  "osaudit": "0.7.0"
+ }
+}

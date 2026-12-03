@@ -1,0 +1,179 @@
+{
+ "FVC2000_DB1_B": {
+  "release": {
+   "SCTC": 177,
+   "B0": 179,
+   "B2": 152,
+   "B1": 41
+  },
+  "gap_to_B0_pp": 1.0,
+  "eer_sctc": 0.08556547619047619,
+  "eer_bozorth3": 0.10761408730158731,
+  "FMR100": 0.11785714285714285,
+  "ZeroFMR": 0.125
+ },
+ "FVC2000_DB2_B": {
+  "release": {
+   "SCTC": 164,
+   "B0": 170,
+   "B2": 136,
+   "B1": 36
+  },
+  "gap_to_B0_pp": 3.0,
+  "eer_sctc": 0.0693452380952381,
+  "eer_bozorth3": 0.08544146825396826,
+  "FMR100": 0.10357142857142858,
+  "ZeroFMR": 0.15
+ },
+ "FVC2000_DB3_B": {
+  "release": {
+   "SCTC": 115,
+   "B0": 137,
+   "B2": 84,
+   "B1": 1
+  },
+  "gap_to_B0_pp": 11.0,
+  "eer_sctc": 0.09365079365079365,
+  "eer_bozorth3": 0.1074404761904762,
+  "FMR100": 0.15,
+  "ZeroFMR": 0.22142857142857142
+ },
+ "FVC2000_DB4_B": {
+  "release": {
+   "SCTC": 156,
+   "B0": 185,
+   "B2": 119,
+   "B1": 40
+  },
+  "gap_to_B0_pp": 14.499999999999998,
+  "eer_sctc": 0.075,
+  "eer_bozorth3": 0.07348710317460318,
+  "FMR100": 0.11785714285714285,
+  "ZeroFMR": 0.2357142857142857
+ },
+ "FVC2002_DB1_B": {
+  "release": {
+   "SCTC": 185,
+   "B0": 194,
+   "B2": 137,
+   "B1": 39
+  },
+  "gap_to_B0_pp": 4.5,
+  "eer_sctc": 0.03204365079365079,
+  "eer_bozorth3": 0.04831349206349206,
+  "FMR100": 0.039285714285714285,
+  "ZeroFMR": 0.08571428571428572
+ },
+ "FVC2002_DB2_B": {
+  "release": {
+   "SCTC": 195,
+   "B0": 197,
+   "B2": 177,
+   "B1": 69
+  },
+  "gap_to_B0_pp": 1.0,
+  "eer_sctc": 0.014260912698412698,
+  "eer_bozorth3": 0.024131944444444445,
+  "FMR100": 0.014285714285714285,
+  "ZeroFMR": 0.05
+ },
+ "FVC2002_DB3_B": {
+  "release": {
+   "SCTC": 148,
+   "B0": 181,
+   "B2": 110,
+   "B1": 32
+  },
+  "gap_to_B0_pp": 16.5,
+  "eer_sctc": 0.05,
+  "eer_bozorth3": 0.0915922619047619,
+  "FMR100": 0.075,
+  "ZeroFMR": 0.14642857142857144
+ },
+ "FVC2002_DB4_B": {
+  "release": {
+   "SCTC": 185,
+   "B0": 189,
+   "B2": 139,
+   "B1": 32
+  },
+  "gap_to_B0_pp": 2.0,
+  "eer_sctc": 0.04786706349206349,
+  "eer_bozorth3": 0.05813492063492064,
+  "FMR100": 0.08214285714285714,
+  "ZeroFMR": 0.15357142857142858
+ },
+ "FVC2004_DB1_B": {
+  "release": {
+   "SCTC": 160,
+   "B0": 168,
+   "B2": 109,
+   "B1": 7
+  },
+  "gap_to_B0_pp": 4.0,
+  "eer_sctc": 0.05704365079365079,
+  "eer_bozorth3": 0.10066964285714286,
+  "FMR100": 0.08928571428571429,
+  "ZeroFMR": 0.28214285714285714
+ },
+ "FVC2004_DB2_B": {
+  "release": {
+   "SCTC": 156,
+   "B0": 169,
+   "B2": 103,
+   "B1": 8
+  },
+  "gap_to_B0_pp": 6.5,
+  "eer_sctc": 0.1320436507936508,
+  "eer_bozorth3": 0.14518849206349208,
+  "FMR100": 0.20357142857142857,
+  "ZeroFMR": 0.25357142857142856
+ },
+ "FVC2004_DB3_B": {
+  "release": {
+   "SCTC": 184,
+   "B0": 184,
+   "B2": 143,
+   "B1": 10
+  },
+  "gap_to_B0_pp": 0.0,
+  "eer_sctc": 0.01882440476190476,
+  "eer_bozorth3": 0.04069940476190476,
+  "FMR100": 0.025,
+  "ZeroFMR": 0.039285714285714285
+ },
+ "FVC2004_DB4_B": {
+  "release": {
+   "SCTC": 170,
+   "B0": 174,
+   "B2": 140,
+   "B1": 23
+  },
+  "gap_to_B0_pp": 2.0,
+  "eer_sctc": 0.0892609126984127,
+  "eer_bozorth3": 0.05344742063492064,
+  "FMR100": 0.11785714285714285,
+  "ZeroFMR": 0.175
+ },
+ "genuine_per_database": 200,
+ "databases_within_2pp_of_B0": 5,
+ "databases_sctc_beats_bozorth3": 10,
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "table_IV"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/evaluation/summary.json",
+    "sha256": "2f572e4c3147b8fe439342cc26dc216a30afa84ea590c0421c6cf2b85272f4b3"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:38+00:00",
+  "osaudit": "0.7.0"
+ }
+}

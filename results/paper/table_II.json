@@ -1,0 +1,176 @@
+{
+ "FVC2004": {
+  "H1": {
+   "difference_pp": 21.875,
+   "low_pp": 17.375,
+   "high_pp": 26.253124999999983,
+   "low_pp_abs": 17.375,
+   "high_pp_abs": 26.253124999999983,
+   "difference_pp_abs": 21.875,
+   "wins": 175,
+   "losses": 0,
+   "sign_test_p": 4.176194859519056e-53
+  },
+  "H2": {
+   "difference_pp": -3.125,
+   "low_pp": -5.125,
+   "high_pp": -1.5,
+   "low_pp_abs": 5.125,
+   "high_pp_abs": 1.5,
+   "difference_pp_abs": 3.125,
+   "wins": 0,
+   "losses": 25,
+   "sign_test_p": 5.960464477539063e-08
+  },
+  "H3": {
+   "releases": 0,
+   "attempts": 7200,
+   "upper_share": 0.00041598738012988144
+  },
+  "H4": {
+   "difference_pp": -1.070808531746032,
+   "low_pp": -2.2258814351027425,
+   "high_pp": 0.690223912489786,
+   "difference_pp_abs": 1.070808531746032,
+   "low_pp_abs": 2.2258814351027425,
+   "high_pp_abs": 0.690223912489786,
+   "macro_eer_sctc": 0.07429315476190476,
+   "macro_eer_bozorth3": 0.08500124007936509
+  }
+ },
+ "all": {
+  "H1": {
+   "difference_pp": 18.58333333333334,
+   "low_pp": 15.916666666666668,
+   "high_pp": 21.375,
+   "low_pp_abs": 15.916666666666668,
+   "high_pp_abs": 21.375,
+   "difference_pp_abs": 18.58333333333334,
+   "wins": 446,
+   "losses": 0,
+   "sign_test_p": 1.1006568214637918e-134
+  },
+  "H2": {
+   "difference_pp": -5.499999999999994,
+   "low_pp": -7.541666666666667,
+   "high_pp": -3.7072916666666726,
+   "low_pp_abs": 7.541666666666667,
+   "high_pp_abs": 3.7072916666666726,
+   "difference_pp_abs": 5.499999999999994,
+   "wins": 0,
+   "losses": 132,
+   "sign_test_p": 3.6734198463196485e-40
+  },
+  "H3": {
+   "releases": 0,
+   "attempts": 21510,
+   "upper_share": 0.00013926190948459878
+  },
+  "H4": {
+   "difference_pp": -1.4271246693121695,
+   "low_pp": -1.9932661585832636,
+   "high_pp": -0.2467495427784089,
+   "difference_pp_abs": 1.4271246693121695,
+   "low_pp_abs": 1.9932661585832636,
+   "high_pp_abs": 0.2467495427784089,
+   "macro_eer_sctc": 0.06374214616402117,
+   "macro_eer_bozorth3": 0.07801339285714287
+  }
+ },
+ "FVC2000": {
+  "H1": {
+   "difference_pp": 15.125,
+   "low_pp": 10.75,
+   "high_pp": 19.625,
+   "low_pp_abs": 10.75,
+   "high_pp_abs": 19.625,
+   "difference_pp_abs": 15.125,
+   "wins": 121,
+   "losses": 0,
+   "sign_test_p": 7.52316384526264e-37
+  },
+  "H2": {
+   "difference_pp": -7.374999999999998,
+   "low_pp": -11.753124999999994,
+   "high_pp": -3.6249999999999996,
+   "low_pp_abs": 11.753124999999994,
+   "high_pp_abs": 3.6249999999999996,
+   "difference_pp_abs": 7.374999999999998,
+   "wins": 0,
+   "losses": 59,
+   "sign_test_p": 3.469446951953614e-18
+  },
+  "H3": {
+   "releases": 0,
+   "attempts": 7110,
+   "upper_share": 0.00042125193392933673
+  },
+  "H4": {
+   "difference_pp": -1.2605406746031749,
+   "low_pp": -2.6239810781135215,
+   "high_pp": 1.1360330157414802,
+   "difference_pp_abs": 1.2605406746031749,
+   "low_pp_abs": 2.6239810781135215,
+   "high_pp_abs": 1.1360330157414802,
+   "macro_eer_sctc": 0.08089037698412699,
+   "macro_eer_bozorth3": 0.09349578373015874
+  }
+ },
+ "FVC2002": {
+  "H1": {
+   "difference_pp": 18.75,
+   "low_pp": 14.121875000000003,
+   "high_pp": 24.125,
+   "low_pp_abs": 14.121875000000003,
+   "high_pp_abs": 24.125,
+   "difference_pp_abs": 18.75,
+   "wins": 150,
+   "losses": 0,
+   "sign_test_p": 1.401298464324817e-45
+  },
+  "H2": {
+   "difference_pp": -6.000000000000005,
+   "low_pp": -9.625,
+   "high_pp": -2.875,
+   "low_pp_abs": 9.625,
+   "high_pp_abs": 2.875,
+   "difference_pp_abs": 6.000000000000005,
+   "wins": 0,
+   "losses": 48,
+   "sign_test_p": 7.105427357601002e-15
+  },
+  "H3": {
+   "releases": 0,
+   "attempts": 7200,
+   "upper_share": 0.00041598738012988144
+  },
+  "H4": {
+   "difference_pp": -1.9500248015873012,
+   "low_pp": -3.0636768002186296,
+   "high_pp": -0.7362684025425122,
+   "difference_pp_abs": 1.9500248015873012,
+   "low_pp_abs": 3.0636768002186296,
+   "high_pp_abs": 0.7362684025425122,
+   "macro_eer_sctc": 0.03604290674603174,
+   "macro_eer_bozorth3": 0.05554315476190476
+  }
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "table_II"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "results/evaluation/summary.json",
+    "sha256": "2f572e4c3147b8fe439342cc26dc216a30afa84ea590c0421c6cf2b85272f4b3"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:36+00:00",
+  "osaudit": "0.7.0"
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "minutiae": {
+  "target_dpi": 500.0,
+  "min_quality": 0.2,
+  "min_minutiae": 8,
+  "preferred_minutiae": 12,
+  "max_minutiae": 80,
+  "dedup_radius": 3.0
+ },
+ "descriptor": {
+  "neighborhood_k": 12,
+  "neighborhood_radius": 80.0,
+  "radial_centers": [
+   0.125,
+   0.375,
+   0.625,
+   0.875
+  ],
+  "radial_sigma": 0.18,
+  "angular_harmonics": [
+   0,
+   1,
+   2
+  ],
+  "orientation_harmonics": [
+   0,
+   1
+  ],
+  "atom_radius": 3.1622776601683795
+ },
+ "matcher": {
+  "candidate_count": 5,
+  "min_pose_candidates": 16,
+  "max_hypotheses": 8,
+  "edge_pose_neighbors": 8,
+  "edge_pose_min_length": 12.0,
+  "edge_pose_max_length": 120.0,
+  "edge_pose_length_gate": 10.0,
+  "edge_pose_angle_gate": 0.4363323129985824,
+  "edge_pose_orientation_gate": 0.4363323129985824,
+  "max_edge_pose_proposals": 192,
+  "pose_translation_sigma": 18.0,
+  "pose_rotation_sigma": 0.2617993877991494,
+  "hypothesis_translation_nms": 10.0,
+  "hypothesis_rotation_nms": 0.17453292519943295,
+  "position_gate": 20.0,
+  "orientation_gate": 0.5235987755982988,
+  "descriptor_gate": 1.35,
+  "position_cost_weight": 0.45,
+  "orientation_cost_weight": 0.25,
+  "descriptor_cost_weight": 0.3,
+  "quality_cost_weight": 0.1,
+  "type_cost_weight": 0.12,
+  "type_mismatch_similarity": 0.7,
+  "unmatched_cost": 0.92,
+  "refine_iterations": 2,
+  "min_correspondences": 4,
+  "node_score_weight": 0.65,
+  "edge_score_weight": 0.35,
+  "edge_distance_sigma": 12.0,
+  "edge_angle_sigma": 0.3490658503988659
+ },
+ "views": {
+  "deletion_seeds": [
+   1103,
+   2207,
+   3301,
+   4409
+  ],
+  "jitter_seeds": [
+   5501,
+   6607,
+   7703,
+   8807
+  ],
+  "deletion_probability_floor": 0.04,
+  "deletion_probability_quality_weight": 0.28,
+  "jitter_xy_sigma": 3.0,
+  "jitter_angle_sigma": 0.13962634015954636,
+  "overlap_fraction": 0.7,
+  "strain_magnitude": 0.04,
+  "lower_quantile": 0.1,
+  "upper_quantile": 0.9
+ },
+ "enrollment": {
+  "pair_floor": 0.3,
+  "pair_min_matches": 4,
+  "edge_floor": 0.3,
+  "max_entries": 80,
+  "min_entries": 12,
+  "dedup_radius": 6.0,
+  "dedup_angle": 0.5235987755982988,
+  "track_position_scale": 8.0,
+  "track_angle_scale": 0.2617993877991494
+ },
+ "code": {
+  "k": 16,
+  "schedule": [
+   0,
+   4,
+   8,
+   16,
+   32
+  ],
+  "gate": 0.47,
+  "min_correspondences": 6,
+  "max_symbols_per_entry": 4,
+  "bits_per_symbol": 8,
+  "budget": 255,
+  "min_symbols": 48,
+  "pool": 256,
+  "retain_threshold": 0.5,
+  "confidence_floor": 0.001,
+  "margin_epsilon": 0.001
+ },
+ "degrees": {
+  "edge_angle_gate": 25.0,
+  "pose_rotation_sigma": 15.0,
+  "rotation_nms": 10.0,
+  "orientation_gate": 30.0,
+  "edge_angle_sigma": 20.0,
+  "jitter_angle": 8.0,
+  "track_angle": 15.0,
+  "dedup_angle": 30.0,
+  "orientation_gate_pi_over": 6.0,
+  "track_angle_pi_over": 12.0,
+  "overlap_axes": [
+   0,
+   90,
+   180,
+   270
+  ]
+ },
+ "displacement_law": {
+  "atoms": 5,
+  "atom_radius_squared": 10.000000000000002,
+  "sigma": 2.0,
+  "variance_ratio": [
+   2,
+   5
+  ],
+  "difference_set_size": 13,
+  "rank_jump_bound": 169,
+  "kappa_rad": 0.2,
+  "kappa_rad_denominator": 5,
+  "kappa_rank": 0.04,
+  "kappa_rank_denominator": 25,
+  "joint_probability_denominator": 125,
+  "pair_count_bound": 5,
+  "reach_extra": 2,
+  "normalisation_bound_factor": 2,
+  "channels": 24,
+  "dimension": 48,
+  "component_pairs": 1128,
+  "structural_zeros": [
+   1,
+   13,
+   25,
+   37
+  ],
+  "norm_floor_exponent": 12
+ },
+ "coding": {
+  "symbol_bits": 8,
+  "field_bits": 8,
+  "field_size": 256,
+  "secret_bytes": 16,
+  "secret_bits": 128,
+  "released_key_bits": 256,
+  "released_key_bytes": 32,
+  "subkeys": 4,
+  "subkey_material_bytes": 128,
+  "salt_bytes": 16,
+  "nonce_bytes": 12,
+  "revocation_nonce_bytes": 16,
+  "tag_bytes": 16,
+  "payload_bytes": 44032,
+  "record_bytes": 44181,
+  "primitive_polynomial_exponents": [
+   8,
+   4,
+   3,
+   2
+  ],
+  "generator": 2,
+  "first_root_exponent": 0,
+  "max_bits_per_entry": 32,
+  "max_symbols_per_entry": 4,
+  "retention_threshold": 0.5,
+  "inverse_retention": 2.0,
+  "uniform_byte_agreement": 0.00390625,
+  "uniform_byte_exponent": 8,
+  "candidate_pool": 256,
+  "keyed_label_bits": 128,
+  "hmac_bits": 256,
+  "aes_key_bits": 256
+ },
+ "models": {
+  "survival_features": 8,
+  "byte_error_regressors": 6,
+  "ridge_lambda": 1,
+  "confidence_floor_exponent": 3,
+  "views": 17,
+  "views_per_kind": 4,
+  "strain_percent": 4,
+  "overlap_percent": 70,
+  "deletion_floor": 0.04,
+  "deletion_weight": 0.28,
+  "jitter_px": 3,
+  "jitter_deg": 8,
+  "jitter_quality_offset": 1.1,
+  "quantiles": [
+   0.1,
+   0.9
+  ],
+  "track_position_scale_px": 8,
+  "observations": 3,
+  "kappa_index_base": 1
+ },
+ "mathematics": {
+  "ternary": [
+   1,
+   0,
+   -1
+  ],
+  "decodability_factor": 2,
+  "half": 0.5,
+  "selection_candidates_examples": [
+   1,
+   2
+  ],
+  "eight_bits": 8,
+  "tilt_factor": 2
+ },
+ "provenance": {
+  "schema": "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/provenance-v1.json",
+  "command": [
+   "python",
+   "scripts/paper_values.py",
+   "method"
+  ],
+  "cwd": ".",
+  "inputs": [
+   {
+    "path": "sctc/config.py",
+    "sha256": "a8b340b422e0c18ef1724fa374bc341e68c93951f6c7ca5e6fe8cac9939214a7"
+   }
+  ],
+  "commit": "234b723c7fe505c62c5168cdefb08533606374da",
+  "now": "2026-12-02T04:17:33+00:00",
+  "osaudit": "0.7.0"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "passed": true,
+ "checks": {
+  "wrong_argument_count_exit_2_no_record": true,
+  "enroll_ok_exit_0": true,
+  "append_preserves_existing_content": true,
+  "record_fields": true,
+  "bmp_and_tiff_give_identical_template": true,
+  "template_self_contained_and_valid": true,
+  "enroll_deterministic": true,
+  "failed_enrollment_writes_ghost_and_FAIL": true,
+  "match_record_format": true,
+  "self_match_scores_high": true,
+  "ghost_comparison_scores_zero": true,
+  "malformed_or_missing_template_FAIL": true,
+  "concurrent_enroll_records_intact": true,
+  "concurrent_equals_serial_templates": true,
+  "concurrent_match_equals_serial": true,
+  "no_leftover_working_files": true,
+  "enroll_within_5s": true,
+  "match_within_3s": true,
+  "replaced_mindtct_refused": true,
+  "largest_templates_match_within_3s": true
+ },
+ "notes": {
+  "ghost_cases": {
+   "missing": true,
+   "corrupt": true,
+   "16-bit": true
+  },
+  "enroll_seconds": {
+   "calls": 48,
+   "mean": 0.28812040624901175,
+   "max": 0.5376501999999164
+  },
+  "match_seconds": {
+   "calls": 240,
+   "mean": 0.10305053208321624,
+   "max": 0.2583847999922
+  },
+  "template_bytes": {
+   "templates": 960,
+   "mean": 15460.285416666668,
+   "max": 33959
+  },
+  "match_seconds_largest_templates": {
+   "calls": 90,
+   "minutiae": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "mean": 0.40311418888838185,
+   "max": 0.4375461999879917
+  }
+ },
+ "programs": {
+  "enroll.exe": {
+   "sha256": "f20ec3574140d62aa155a39e72fa087288bbaf28931b2baf37f98e7bf363cd51",
+   "machine": "x86 (PE32, Win32)",
+   "bytes": 112128
+  },
+  "fvc_test.exe": {
+   "sha256": "aa20150bd3fc94b512f741d6de1ee090d7b7602b9607a1f112d90c23469f71ce",
+   "machine": "x86 (PE32, Win32)",
+   "bytes": 113152
+  },
+  "match.exe": {
+   "sha256": "db6d52aaf26ed307074b2f7e16eb949820edad4ba97da7422740822ee79a3f98",
+   "machine": "x86 (PE32, Win32)",
+   "bytes": 112128
+  },
+  "mindtct.exe": {
+   "sha256": "3fb6447c46ebace2bfd741f643fa24b616ba7bb2bc436244b97543ed05d56213",
+   "machine": "x86 (PE32, Win32)",
+   "bytes": 672498
+  }
+ }
+}
